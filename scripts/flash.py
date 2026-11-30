@@ -168,17 +168,28 @@ def discover_uf2(firmware_dir):
 # ---------------------------------------------------------------------------
 
 def write_uf2(src, drive):
-    """Write a .uf2 as a plain byte stream (no xattrs / chmod)."""
+    """Write a .uf2 as a plain byte stream (no xattrs / chmod).
+
+    The nice!nano bootloader flashes the .uf2 *while you write it* and then
+    resets, ejecting the drive. macOS reports that as an I/O error, so a
+    write that raises OSError after the drive vanished is actually a success.
+    Returns (dst, ejected) where ejected means the drive disappeared mid-write.
+    """
     data = open(src, "rb").read()
     dst = os.path.join(drive, os.path.basename(src))
-    with open(dst, "wb") as fh:
-        fh.write(data)
-        fh.flush()
-        try:
-            os.fsync(fh.fileno())
-        except OSError:
-            pass  # some UF2 volumes don't support fsync; the write still lands
-    return dst
+    try:
+        with open(dst, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            try:
+                os.fsync(fh.fileno())
+            except OSError:
+                pass  # some UF2 volumes don't support fsync; the write still lands
+    except OSError as e:
+        if find_bootloader_drive() is None:
+            return dst, True  # bootloader flashed + reset -> normal
+        raise e
+    return dst, find_bootloader_drive() is None
 
 
 def flash_one(uf2_path, label, timeout=25.0):
@@ -199,13 +210,20 @@ def flash_one(uf2_path, label, timeout=25.0):
         return False
     print(f"  mounted at {drive}")
 
+    # The drive can be briefly read-only right after mounting; settle a moment.
+    time.sleep(0.6)
+
     try:
-        dst = write_uf2(uf2_path, drive)
-        print(ok(f"wrote {os.path.basename(dst)}"))
+        dst, ejected = write_uf2(uf2_path, drive)
     except OSError as e:
         print(bad(f"write failed: {e}"))
         print("    Re-enter bootloader and retry (drag the file in Finder as a fallback).")
         return False
+
+    if ejected:
+        print(ok(f"firmware written — the board ejected to flash (normal)"))
+    else:
+        print(ok(f"wrote {os.path.basename(dst)}"))
 
     print("  waiting for the board to flash and reboot…", end="", flush=True)
     drive_gone = wait_until(lambda: find_bootloader_drive() is None, timeout=20.0)
