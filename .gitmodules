@@ -1,0 +1,3 @@
+[submodule "keymap-editor"]
+	path = keymap-editor
+	url = https://github.com/katafoxi/keymap-editor-extended.git
