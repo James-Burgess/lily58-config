@@ -93,6 +93,19 @@ cp build/right/zephyr/zmk.uf2 /Volumes/NICENANO/
 > Board id note: current ZMK uses `nice_nano//zmk` (nice!nano v2). ZMK ≤ v0.3
 > used the older name `nice_nano_v2`.
 
+### Using the helper script
+
+A guided CLI flasher handles the timing and macOS quirks for you (plain writes,
+no `cp` xattr errors), flashes each half one at a time, and verifies the reboot:
+
+```sh
+python3 scripts/flash.py                 # walkthrough (left -> right -> key test)
+python3 scripts/flash.py --side left     # flash only one half
+python3 scripts/flash.py --status        # detect drives / boards
+```
+
+Point it at your firmware with `--firmware-dir` (default `.build/firmware`).
+
 ## Resetting settings / re-pairing
 
 If the halves stop talking after a big update, flash `settings_reset` first, then
