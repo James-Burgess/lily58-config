@@ -545,3 +545,235 @@ code {
   gap: 8px;
   justify-content: flex-end;
 }
+
+/* ---------------------------------------------------------------- tooltip */
+
+.tip {
+  position: fixed;
+  max-width: 300px;
+  background: #0a0d11;
+  color: #e7edf4;
+  border: 1px solid var(--border-2);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 100;
+}
+
+.tip.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------------- edit dialog */
+
+.dialog-edit {
+  max-width: 480px;
+  gap: 12px;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.dlg-head h3 {
+  margin: 0;
+  font-size: 15px;
+  text-transform: capitalize;
+}
+
+.dlg-sub {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.dlg-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dlg-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dlg-hint {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--border-2);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  cursor: help;
+}
+
+/* preview */
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.preview-cap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--key-edge);
+  background: var(--key-bg);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-cap .key-main {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: pre;
+  padding-top: 6px;
+}
+
+.preview-cap .key-shift {
+  top: 5px;
+  left: 7px;
+  font-size: 11px;
+}
+
+.preview-cap.mod { background: linear-gradient(180deg, #223047, #19232f); border-color: #3b5675; }
+.preview-cap.nav { background: linear-gradient(180deg, #2c2439, #201a2b); border-color: #4d3f68; }
+.preview-cap.layer { background: linear-gradient(180deg, #3a2c1d, #2a2017); border-color: #6a5330; }
+.preview-cap.bt { background: linear-gradient(180deg, #1d3428, #16281f); border-color: #35704f; }
+.preview-cap.power { background: linear-gradient(180deg, #3a3418, #2b2713); border-color: #6b612a; }
+.preview-cap.trans, .preview-cap.sys, .preview-cap.none { background: linear-gradient(180deg, #1d2227, #171c20); border-color: #2c333b; }
+
+.preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.preview-beh {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.preview-raw {
+  color: var(--faint);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+/* behavior list */
+
+.beh-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.beh-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.beh-option:hover {
+  background: var(--panel-2);
+}
+
+.beh-option.selected {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+
+.beh-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  font-size: 14px;
+}
+
+.beh-option.selected .beh-icon {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.beh-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.beh-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.beh-desc {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* params */
+
+#params-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.param-input {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 9px;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+.param-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}

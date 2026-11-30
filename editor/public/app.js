@@ -50,16 +50,46 @@ const SHIFT_MAP = {
 }
 
 const BEHAVIORS = [
-  { v: '&kp', label: '&kp — key press', hint: 'Keycode, e.g. A, ESC, LSHFT, N1, C_VOL_UP' },
-  { v: '&mo', label: '&mo — momentary layer', hint: 'Layer number, e.g. 1' },
-  { v: '&lt', label: '&lt — layer-tap', hint: 'Layer then keycode, e.g. 1 SPACE' },
-  { v: '&bt', label: '&bt — bluetooth', hint: 'BT_SEL 0 … BT_SEL 4, or BT_CLR' },
-  { v: '&ext_power', label: '&ext_power — power', hint: 'EP_ON, EP_OFF or EP_TOG' },
-  { v: '&trans', label: '&trans — transparent', hint: 'No params' },
-  { v: '&none', label: '&none — no-op', hint: 'No params' },
-  { v: '&reset', label: '&reset — reboot', hint: 'No params' },
-  { v: '&bootloader', label: '&bootloader', hint: 'No params' },
-  { v: '__custom__', label: 'custom…', hint: 'Full binding, e.g. &mt LSHFT A' },
+  {
+    v: '&kp', name: 'Key press', icon: '⌨', desc: 'A character, number, symbol or modifier', params: 'keycode',
+    tip: 'Types the key normally. e.g. A, N1, ESC, LSHFT, C_VOL_UP. The shifted symbol appears above the key on the board.',
+  },
+  {
+    v: '&mo', name: 'Momentary layer', icon: '⇪', desc: 'Hold to switch layer, release to return', params: 'layer',
+    tip: 'While held, the chosen layer becomes active. The layer name shows on the key (e.g. LOWER).',
+  },
+  {
+    v: '&lt', name: 'Layer-tap', icon: '⇪⌨', desc: 'Tap types a key, hold switches layer', params: 'layerKey',
+    tip: 'A quick tap types the key; holding switches to the layer. e.g. tap = space, hold = LOWER.',
+  },
+  {
+    v: '&bt', name: 'Bluetooth', icon: '⛁', desc: 'Switch or clear a Bluetooth profile', params: 'bt',
+    tip: 'BT_SEL 0–4 selects a paired device slot (up to five). BT_CLR clears the current slot.',
+  },
+  {
+    v: '&ext_power', name: 'External power', icon: '⏻', desc: 'Toggle external power (LiPo cutoff)', params: 'power',
+    tip: 'Controls an external power MOSFET. EP_ON = on, EP_OFF = off, EP_TOG = toggle.',
+  },
+  {
+    v: '&trans', name: 'Transparent', icon: '▽', desc: 'Fall through to the layer below', params: null,
+    tip: 'This key does nothing here; the key on the layer beneath shows through.',
+  },
+  {
+    v: '&none', name: 'No-op', icon: '✕', desc: 'Do nothing when pressed', params: null,
+    tip: 'A dead key — ignores presses entirely.',
+  },
+  {
+    v: '&reset', name: 'Reset', icon: '↻', desc: 'Reboot the keyboard', params: null,
+    tip: 'Restarts the firmware without entering the bootloader.',
+  },
+  {
+    v: '&bootloader', name: 'Bootloader', icon: '⚡', desc: 'Enter the bootloader', params: null,
+    tip: 'Reboots into the UF2 bootloader so you can flash new firmware.',
+  },
+  {
+    v: '__custom__', name: 'Custom', icon: '✎', desc: 'Any raw ZMK binding', params: 'raw',
+    tip: 'Type a full binding, e.g. &mt LSHFT A (mod-tap) or a macro / behavior name.',
+  },
 ]
 
 const COMMON_KEYCODES = [
@@ -163,6 +193,41 @@ function kind(b) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 }
+
+/* ------------------------------------------------------------------ tooltips
+ * One floating tooltip for anything with a `data-tip` attribute.
+ */
+const tipEl = document.createElement('div')
+tipEl.className = 'tip'
+document.body.appendChild(tipEl)
+
+function hideTip() {
+  tipEl.classList.remove('show')
+}
+function positionTip(x, y) {
+  const pad = 8
+  const r = tipEl.getBoundingClientRect()
+  let px = x + 14
+  let py = y + 16
+  if (px + r.width > window.innerWidth - pad) px = x - r.width - 14
+  if (py + r.height > window.innerHeight - pad) py = y - r.height - 14
+  tipEl.style.left = px + 'px'
+  tipEl.style.top = py + 'px'
+}
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('[data-tip]')
+  if (!el) {
+    hideTip()
+    return
+  }
+  tipEl.textContent = el.dataset.tip
+  tipEl.classList.add('show')
+  positionTip(e.clientX, e.clientY)
+})
+document.addEventListener('mousemove', e => {
+  if (tipEl.classList.contains('show')) positionTip(e.clientX, e.clientY)
+})
+document.addEventListener('click', hideTip)
 
 /* ------------------------------------------------------------------ status */
 
@@ -310,95 +375,259 @@ function renderLayout() {
 function openEditor(li, ki) {
   const layer = state.keymap.layers[li]
   const binding = layer.bindings.bindings[ki]
-  const known = BEHAVIORS.some(x => x.v === binding.behavior)
+
+  let current = { behavior: binding.behavior, params: [...binding.params], raw: rawFor(binding) }
 
   const overlay = document.createElement('div')
   overlay.className = 'overlay'
   overlay.innerHTML = `
-    <div class="dialog" role="dialog" aria-modal="true">
-      <h3>${escapeHtml(layer.name)} · key ${ki + 1}</h3>
-      <label class="field">
-        <span>Behavior</span>
-        <select id="ed-behavior">${BEHAVIORS.map(x => `<option value="${x.v}">${escapeHtml(x.label)}</option>`).join('')}</select>
-      </label>
-      <label class="field" id="ed-params-wrap">
-        <span>Params</span>
-        <input id="ed-params" list="keycodes" autocomplete="off" spellcheck="false" />
-      </label>
-      <label class="field" id="ed-raw-wrap">
-        <span>Binding</span>
-        <input id="ed-raw" autocomplete="off" spellcheck="false" />
-      </label>
-      <p class="hint-text" id="ed-hint"></p>
+    <div class="dialog dialog-edit" role="dialog" aria-modal="true">
+      <div class="dlg-head">
+        <h3>${escapeHtml(layer.name.replace(/_layer$/, ''))}</h3>
+        <span class="dlg-sub">key ${ki + 1}</span>
+      </div>
+
+      <div class="preview">
+        <div class="preview-cap" id="pv-cap" data-tip="A live preview of what this key will look like on the board."></div>
+        <div class="preview-meta">
+          <div class="preview-beh" id="pv-beh"></div>
+          <code class="preview-raw" id="pv-raw"></code>
+        </div>
+      </div>
+
+      <div class="dlg-label-row">
+        <span class="dlg-label">Behavior</span>
+        <span class="dlg-hint" data-tip="What this key does when pressed or held. Hover each option for details.">?</span>
+      </div>
+      <div class="beh-list" id="beh-list"></div>
+
+      <div id="params-area"></div>
+
       <div class="row">
-        <button id="ed-apply" class="primary" type="button">Apply</button>
         <button id="ed-cancel" type="button">Cancel</button>
+        <button id="ed-apply" class="primary" type="button">Apply</button>
       </div>
     </div>`
   document.body.appendChild(overlay)
 
-  const sel = overlay.querySelector('#ed-behavior')
-  const paramsWrap = overlay.querySelector('#ed-params-wrap')
-  const paramsInput = overlay.querySelector('#ed-params')
-  const rawWrap = overlay.querySelector('#ed-raw-wrap')
-  const rawInput = overlay.querySelector('#ed-raw')
-  const hint = overlay.querySelector('#ed-hint')
+  const behList = overlay.querySelector('#beh-list')
+  const paramsArea = overlay.querySelector('#params-area')
+  const pvCap = overlay.querySelector('#pv-cap')
+  const pvBeh = overlay.querySelector('#pv-beh')
+  const pvRaw = overlay.querySelector('#pv-raw')
 
-  const NO_PARAM = new Set(['&trans', '&none', '&reset', '&bootloader'])
-  function syncMode() {
-    const custom = sel.value === '__custom__'
-    paramsWrap.hidden = custom
-    rawWrap.hidden = !custom
-    const def = BEHAVIORS.find(x => x.v === sel.value)
-    hint.textContent = def ? def.hint : ''
+  function computeBinding() {
+    if (current.behavior === '__custom__') {
+      const toks = (current.raw || '').trim().split(/\s+/).filter(Boolean)
+      if (!toks.length) return null
+      return { behavior: toks[0], params: toks.slice(1) }
+    }
+    return { behavior: current.behavior, params: current.params }
   }
 
-  if (known) {
-    sel.value = binding.behavior
-    paramsInput.value = binding.params.join(' ')
-  } else {
-    sel.value = '__custom__'
-    rawInput.value = rawFor(binding)
+  function updatePreview() {
+    const b = computeBinding()
+    pvCap.replaceChildren()
+    if (!b) {
+      pvCap.classList.remove('mod', 'nav', 'layer', 'bt', 'power', 'trans', 'sys', 'key')
+      pvBeh.textContent = ''
+      pvRaw.textContent = '—'
+      return
+    }
+    const k = kind(b)
+    pvCap.className = 'preview-cap' + (k === 'key' ? '' : ' ' + k)
+    const { main, shift } = labelFor(b)
+    if (shift) {
+      const s = document.createElement('span')
+      s.className = 'key-shift'
+      s.textContent = shift
+      pvCap.appendChild(s)
+    }
+    const m = document.createElement('span')
+    m.className = 'key-main'
+    m.textContent = main
+    pvCap.appendChild(m)
+    pvBeh.textContent = BEHAVIORS.find(x => x.v === b.behavior)?.name || b.behavior
+    pvRaw.textContent = rawFor(b)
   }
-  syncMode()
-  sel.addEventListener('change', () => {
-    if (sel.value === '__custom__' && !rawInput.value) rawInput.value = rawFor(binding)
-    if (NO_PARAM.has(sel.value)) paramsInput.value = ''
-    syncMode()
+
+  function dlgLabel(text, tip) {
+    const row = document.createElement('div')
+    row.className = 'dlg-label-row'
+    const lab = document.createElement('span')
+    lab.className = 'dlg-label'
+    lab.textContent = text
+    row.appendChild(lab)
+    if (tip) {
+      const q = document.createElement('span')
+      q.className = 'dlg-hint'
+      q.textContent = '?'
+      q.dataset.tip = tip
+      row.appendChild(q)
+    }
+    return row
+  }
+
+  function selectInput(options, value, onChange) {
+    const sel = document.createElement('select')
+    sel.className = 'param-input'
+    options.forEach(([val, label]) => {
+      const o = document.createElement('option')
+      o.value = val
+      o.textContent = label
+      sel.appendChild(o)
+    })
+    sel.value = value
+    sel.addEventListener('change', () => onChange(sel.value))
+    return sel
+  }
+
+  function buildParams(def) {
+    paramsArea.replaceChildren()
+    if (!def.params) return
+
+    if (def.params === 'keycode') {
+      paramsArea.appendChild(dlgLabel('Keycode', 'The ZMK keycode. Start typing to search — e.g. A, N1, ESC, C_VOL_UP.'))
+      const inp = document.createElement('input')
+      inp.className = 'param-input'
+      inp.setAttribute('list', 'keycodes')
+      inp.autocomplete = 'off'
+      inp.spellcheck = false
+      inp.value = current.params[0] || ''
+      inp.addEventListener('input', () => {
+        current.params = [inp.value.trim()]
+        updatePreview()
+      })
+      paramsArea.appendChild(inp)
+    } else if (def.params === 'layer') {
+      paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to while held.'))
+      const opts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${L.name.replace(/_layer$/, '').toUpperCase()}`])
+      paramsArea.appendChild(selectInput(opts, current.params[0] || '1', v => {
+        current.params = [v]
+        updatePreview()
+      }))
+    } else if (def.params === 'layerKey') {
+      paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to while held.'))
+      const lopts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${L.name.replace(/_layer$/, '').toUpperCase()}`])
+      paramsArea.appendChild(selectInput(lopts, current.params[0] || '1', v => {
+        current.params = [v, current.params[1] || '']
+        updatePreview()
+      }))
+      paramsArea.appendChild(dlgLabel('Keycode', 'The key typed on a quick tap.'))
+      const inp = document.createElement('input')
+      inp.className = 'param-input'
+      inp.setAttribute('list', 'keycodes')
+      inp.autocomplete = 'off'
+      inp.spellcheck = false
+      inp.value = current.params[1] || ''
+      inp.addEventListener('input', () => {
+        current.params = [current.params[0] || '1', inp.value.trim()]
+        updatePreview()
+      })
+      paramsArea.appendChild(inp)
+    } else if (def.params === 'bt') {
+      paramsArea.appendChild(dlgLabel('Profile', 'Which paired device slot to switch to, or clear the current one.'))
+      const opts = [
+        ['BT_SEL 0', 'Profile 1'], ['BT_SEL 1', 'Profile 2'], ['BT_SEL 2', 'Profile 3'],
+        ['BT_SEL 3', 'Profile 4'], ['BT_SEL 4', 'Profile 5'], ['BT_CLR', 'Clear current'],
+      ]
+      paramsArea.appendChild(selectInput(opts, current.params.join(' ') || 'BT_SEL 0', v => {
+        current.params = v.split(' ')
+        updatePreview()
+      }))
+    } else if (def.params === 'power') {
+      paramsArea.appendChild(dlgLabel('Action', 'Turn external power on, off, or toggle it.'))
+      const opts = [['EP_ON', 'On'], ['EP_OFF', 'Off'], ['EP_TOG', 'Toggle']]
+      paramsArea.appendChild(selectInput(opts, current.params[0] || 'EP_ON', v => {
+        current.params = [v]
+        updatePreview()
+      }))
+    } else if (def.params === 'raw') {
+      paramsArea.appendChild(dlgLabel('Binding', 'A full ZMK binding, e.g. &mt LSHFT A (mod-tap).'))
+      const inp = document.createElement('input')
+      inp.className = 'param-input'
+      inp.autocomplete = 'off'
+      inp.spellcheck = false
+      inp.value = current.raw
+      inp.addEventListener('input', () => {
+        current.raw = inp.value
+        updatePreview()
+      })
+      paramsArea.appendChild(inp)
+    }
+  }
+
+  function selectBehavior(def, btn) {
+    behList.querySelectorAll('.beh-option').forEach(o => o.classList.remove('selected'))
+    btn.classList.add('selected')
+    const prev = computeBinding()
+    current.behavior = def.v
+    if (def.params === 'raw') {
+      current.raw = prev ? rawFor(prev) : ''
+    } else {
+      current.params = def.params === 'bt' ? ['BT_SEL', '0']
+        : def.params === 'power' ? ['EP_ON']
+        : def.params === 'layerKey' ? ['1', '']
+        : []
+    }
+    buildParams(def)
+    updatePreview()
+  }
+
+  // build behavior list
+  BEHAVIORS.forEach(def => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'beh-option'
+    btn.dataset.tip = def.tip
+    btn.innerHTML = `<span class="beh-icon">${def.icon}</span><span class="beh-text"><span class="beh-name">${def.name}</span><span class="beh-desc">${def.desc}</span></span>`
+    btn.addEventListener('click', () => selectBehavior(def, btn))
+    behList.appendChild(btn)
   })
+
+  // initial selection
+  const known = BEHAVIORS.find(x => x.v === binding.behavior)
+  const initDef = known || BEHAVIORS[BEHAVIORS.length - 1]
+  if (known) {
+    current.params = [...binding.params]
+    buildParams(initDef)
+  } else {
+    current.raw = rawFor(binding)
+    buildParams(initDef)
+  }
+  behList.children[BEHAVIORS.indexOf(initDef)].classList.add('selected')
+  updatePreview()
 
   function close() {
     overlay.remove()
     document.removeEventListener('keydown', onKey)
   }
+  function apply() {
+    const b = computeBinding()
+    if (!b) return
+    binding.behavior = b.behavior
+    binding.params = b.params
+    markDirty()
+    close()
+    renderKeymap()
+    setStatus(`Edited ${layer.name} key ${ki + 1}`)
+  }
   function onKey(e) {
     if (e.key === 'Escape') close()
+    if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') apply()
   }
   document.addEventListener('keydown', onKey)
   overlay.addEventListener('click', e => {
     if (e.target === overlay) close()
   })
   overlay.querySelector('#ed-cancel').addEventListener('click', close)
+  overlay.querySelector('#ed-apply').addEventListener('click', apply)
 
-  overlay.querySelector('#ed-apply').addEventListener('click', () => {
-    let next
-    if (sel.value === '__custom__') {
-      const toks = rawInput.value.trim().split(/\s+/).filter(Boolean)
-      if (!toks.length) return
-      next = { behavior: toks[0], params: toks.slice(1) }
-    } else {
-      next = { behavior: sel.value, params: paramsInput.value.trim().split(/\s+/).filter(Boolean) }
-    }
-    binding.behavior = next.behavior
-    binding.params = next.params
-    markDirty()
-    close()
-    renderKeymap()
-    setStatus(`Edited ${layer.name} key ${ki + 1}`)
-  })
-
-  paramsInput.focus()
-  paramsInput.select()
+  const firstInput = paramsArea.querySelector('input, select')
+  if (firstInput) {
+    firstInput.focus()
+    if (firstInput.tagName === 'INPUT') firstInput.select()
+  }
 }
 
 /* ------------------------------------------------------------------ settings */
