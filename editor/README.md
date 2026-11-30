@@ -1,7 +1,7 @@
-# Lily58 keymap editor (local, standalone)
+# Lily58 editor (local, standalone)
 
-A tiny, dependency-free editor for this repo's `config/lily58.keymap`.
-No GitHub, no internet, no build step — just Node (18+).
+A tiny, dependency-free editor for this repo's ZMK config. No GitHub, no
+internet, no build step — just Node (18+).
 
 ## Run
 
@@ -11,28 +11,36 @@ node editor/server.mjs
 
 Then open **http://127.0.0.1:8787**.
 
-- **Click a key** to edit its binding (pick a behavior + params, or use a raw
-  binding for anything not listed).
-- **Save** writes straight back to `config/lily58.keymap`.
-- **Download .keymap** saves a copy elsewhere.
-- Tabs switch layers; **Show all layers** stacks them.
+## Views
+
+- **Keymap** — all layers at once, drawn with the real staggered Lily58 shape
+  (positions from `assets/keymap.svg`). Click a key to edit its binding; keycaps
+  show the shifted symbol for `&kp` keys. Color-coded by behavior (modifier,
+  layer, Bluetooth, power, navigation, transparent).
+- **Settings** — `config/lily58.conf`, with toggles for the OLED display and
+  encoder plus a raw editor for any other Kconfig.
+- **Layout** — `config/lily58.json`, raw.
+
+A single **Save** writes all three files.
 
 ## What it touches
 
-Only the `bindings = <...>;` region of each layer block. Includes, comments,
-`sensor-bindings`, and the rest of the devicetree are preserved byte-for-byte.
+Only the `bindings = <...>;` region of each layer block in the keymap. Includes,
+comments, `sensor-bindings` and the rest of the devicetree are preserved
+byte-for-byte.
 
 ## How it works
 
 | File | Role |
 |---|---|
-| `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes `GET/POST /api/keymap` + `GET /api/layout`. Binds to loopback only. |
+| `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for `config/lily58.{keymap,conf,json}`. Binds to loopback only. |
 | `public/keymap.mjs` | Pure parse/serialize of the ZMK keymap (no DOM). |
-| `public/app.js` | Renders the board from `config/lily58.json` and handles editing. |
+| `public/app.js` | Board geometry, legends, rendering, editing, settings. |
 | `public/index.html`, `public/style.css` | The UI. |
 
 ## Notes
 
-- Reads `config/lily58.keymap` and `config/lily58.json`.
 - `PORT` env var overrides the default `8787`; `HOST` overrides `127.0.0.1`.
-- After saving, review `git diff config/lily58.keymap` before committing.
+- After saving, review `git diff config/` before committing.
+- The editor does not cover `sensor-bindings` (encoder) or `behaviors.dtsi`
+  (macros/combos) — edit those in the raw keymap via git if needed.

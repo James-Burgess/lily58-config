@@ -3,27 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lily58 keymap editor</title>
+    <title>Lily58</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <header>
-      <h1>Lily58 <span>keymap editor</span></h1>
-      <div class="actions">
-        <button id="reload" type="button">Reload</button>
-        <button id="download" type="button">Download .keymap</button>
-        <button id="save" class="primary" type="button" disabled>Save to config/lily58.keymap</button>
-      </div>
-    </header>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">⌨</span>
+          <span class="brand-name">Lily58</span>
+        </div>
+        <nav>
+          <button class="nav-item active" data-view="keymap">
+            <span class="nav-icon">⌨</span> Keymap
+          </button>
+          <button class="nav-item" data-view="conf">
+            <span class="nav-icon">⚙</span> Settings
+          </button>
+          <button class="nav-item" data-view="layout">
+            <span class="nav-icon">▦</span> Layout
+          </button>
+        </nav>
+        <div class="sidebar-foot" id="sidebar-foot"></div>
+      </aside>
 
-    <main>
-      <nav id="tabs" class="tabs" aria-label="Layers"></nav>
-      <label class="toggle">
-        <input type="checkbox" id="showAll" /> Show all layers
-      </label>
-      <div id="board"></div>
-      <div id="status" class="status"></div>
-    </main>
+      <div class="content">
+        <header>
+          <h1 id="view-title">Keymap</h1>
+          <div class="actions">
+            <button id="reload" type="button" title="Discard changes and reload from disk">Reload</button>
+            <button id="save" class="primary" type="button" disabled>Save</button>
+          </div>
+        </header>
+
+        <main>
+          <section id="view-keymap" class="view">
+            <div id="keymap"></div>
+          </section>
+
+          <section id="view-conf" class="view" hidden>
+            <div class="panel">
+              <div class="settings-toggles">
+                <label class="setting">
+                  <span class="setting-name">OLED display</span>
+                  <span class="setting-desc">CONFIG_ZMK_DISPLAY</span>
+                  <input type="checkbox" id="opt-display" />
+                </label>
+                <label class="setting">
+                  <span class="setting-name">Encoder</span>
+                  <span class="setting-desc">CONFIG_EC11</span>
+                  <input type="checkbox" id="opt-encoder" />
+                </label>
+              </div>
+              <h3 class="raw-heading">Raw <code>config/lily58.conf</code></h3>
+              <textarea id="conf-raw" class="raw" spellcheck="false"></textarea>
+            </div>
+          </section>
+
+          <section id="view-layout" class="view" hidden>
+            <div class="panel">
+              <p class="hint">Physical layout for ZMK Studio — <code>config/lily58.json</code>.</p>
+              <textarea id="layout-raw" class="raw" spellcheck="false"></textarea>
+            </div>
+          </section>
+        </main>
+
+        <div id="status" class="status"></div>
+      </div>
+    </div>
 
     <datalist id="keycodes"></datalist>
     <script type="module" src="/app.js"></script>

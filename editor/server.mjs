@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Tiny local editor server for the Lily58 ZMK keymap. Zero dependencies.
+// Tiny local editor server for the Lily58 ZMK config. Zero dependencies.
 //
 //   node editor/server.mjs      → http://127.0.0.1:8787
 //
-// It serves ./public and exposes just enough API to read/write the repo's
-// config/lily58.keymap and to read the physical layout from config/lily58.json.
+// Serves ./public and exposes read/write for the repo's config files:
+//   config/lily58.keymap, config/lily58.conf, config/lily58.json
 // Binds to loopback only; there is no network access beyond your own machine.
 
 import { createServer } from 'node:http'
@@ -15,8 +15,20 @@ import path from 'node:path'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '..')
 const PUBLIC_DIR = path.join(__dirname, 'public')
-const KEYMAP_PATH = path.join(REPO_ROOT, 'config', 'lily58.keymap')
-const LAYOUT_PATH = path.join(REPO_ROOT, 'config', 'lily58.json')
+
+// files exposed by the API (route → repo-relative path)
+const FILES = {
+  keymap: 'config/lily58.keymap',
+  conf: 'config/lily58.conf',
+  layout: 'config/lily58.json',
+}
+
+// sanity guard so a bad payload can't clobber the wrong file
+const GUARDS = {
+  keymap: t => t.includes('zmk,keymap'),
+  conf: t => /CONFIG_[A-Z0-9_]+/i.test(t),
+  layout: t => t.trim().startsWith('{') && t.includes('layouts'),
+}
 
 const HOST = process.env.HOST || '127.0.0.1'
 const PORT = Number(process.env.PORT || 8787)
@@ -29,7 +41,6 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.ico': 'image/x-icon',
 }
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
@@ -43,47 +54,39 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-function extractLayout(json) {
-  const layouts = json.layouts || {}
-  const first = layouts.default_transform || Object.values(layouts)[0]
-  return {
-    name: json.name || 'keyboard',
-    layout: first?.layout || [],
-    sensors: json.sensors || [],
-  }
-}
-
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`)
     const p = url.pathname
 
-    if (p === '/api/keymap' && req.method === 'GET') {
-      const text = await readFile(KEYMAP_PATH, 'utf8')
-      return send(res, 200, JSON.stringify({ path: 'config/lily58.keymap', text }))
-    }
+    const fileMatch = p.match(/^\/api\/(keymap|conf|layout)$/)
+    if (fileMatch) {
+      const name = fileMatch[1]
+      const rel = FILES[name]
+      const abs = path.join(REPO_ROOT, rel)
 
-    if (p === '/api/keymap' && req.method === 'POST') {
-      const raw = await readBody(req)
-      let data
-      try {
-        data = JSON.parse(raw)
-      } catch {
-        return send(res, 400, JSON.stringify({ error: 'invalid JSON' }))
+      if (req.method === 'GET') {
+        const text = await readFile(abs, 'utf8')
+        return send(res, 200, JSON.stringify({ path: rel, text }))
       }
-      if (typeof data?.text !== 'string') {
-        return send(res, 400, JSON.stringify({ error: 'missing text' }))
-      }
-      if (!data.text.includes('zmk,keymap')) {
-        return send(res, 400, JSON.stringify({ error: 'refusing to write: not a zmk,keymap file' }))
-      }
-      await writeFile(KEYMAP_PATH, data.text, 'utf8')
-      return send(res, 200, JSON.stringify({ ok: true, bytes: Buffer.byteLength(data.text) }))
-    }
 
-    if (p === '/api/layout' && req.method === 'GET') {
-      const raw = await readFile(LAYOUT_PATH, 'utf8')
-      return send(res, 200, JSON.stringify(extractLayout(JSON.parse(raw))))
+      if (req.method === 'POST') {
+        let data
+        try {
+          data = JSON.parse(await readBody(req))
+        } catch {
+          return send(res, 400, JSON.stringify({ error: 'invalid JSON' }))
+        }
+        if (typeof data?.text !== 'string') {
+          return send(res, 400, JSON.stringify({ error: 'missing text' }))
+        }
+        if (!GUARDS[name](data.text)) {
+          return send(res, 400, JSON.stringify({ error: `refusing to write ${rel}: content looks wrong` }))
+        }
+        await writeFile(abs, data.text, 'utf8')
+        return send(res, 200, JSON.stringify({ ok: true, bytes: Buffer.byteLength(data.text) }))
+      }
+      return send(res, 405, JSON.stringify({ error: 'method not allowed' }))
     }
 
     // static files
@@ -106,7 +109,8 @@ const server = createServer(async (req, res) => {
 })
 
 server.listen(PORT, HOST, () => {
-  console.log(`Lily58 keymap editor → http://${HOST}:${PORT}`)
-  console.log(`  editing ${path.relative(REPO_ROOT, KEYMAP_PATH)}`)
-  console.log(`  layout  ${path.relative(REPO_ROOT, LAYOUT_PATH)}`)
+  console.log(`Lily58 editor → http://${HOST}:${PORT}`)
+  for (const [k, v] of Object.entries(FILES)) {
+    console.log(`  ${k.padEnd(7)} ${v}`)
+  }
 })
