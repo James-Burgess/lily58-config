@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="804" height="1116" viewBox="0 0 804 1116"><rect width="100%" height="100%" fill="#f6f6f6"/><g transform="translate(0,0.0)"><text x="30.0" y="16.0" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#333">default</text>
+<rect x="30.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="76.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">ESC</text>
+<rect x="78.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="70.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">1</text>
+<rect x="126.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">2</text>
+<rect x="174.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="52.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">3</text>
+<rect x="222.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">4</text>
+<rect x="270.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="64.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">5</text>
+<rect x="534.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="64.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">6</text>
+<rect x="582.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">7</text>
+<rect x="630.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="52.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">8</text>
+<rect x="678.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">9</text>
+<rect x="726.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="70.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">0</text>
+<rect x="774.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="76.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">`</text>
+<rect x="30.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="124.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">TAB</text>
+<rect x="78.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">Q</text>
+<rect x="126.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">W</text>
+<rect x="174.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">E</text>
+<rect x="222.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">R</text>
+<rect x="270.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">T</text>
+<rect x="534.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">Y</text>
+<rect x="582.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">U</text>
+<rect x="630.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">I</text>
+<rect x="678.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">O</text>
+<rect x="726.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">P</text>
+<rect x="774.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="124.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">-</text>
+<rect x="30.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="52.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">CTRL</text>
+<rect x="78.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">A</text>
+<rect x="126.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">S</text>
+<rect x="174.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">D</text>
+<rect x="222.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F</text>
+<rect x="270.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">G</text>
+<rect x="534.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">H</text>
+<rect x="582.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">J</text>
+<rect x="630.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">K</text>
+<rect x="678.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">L</text>
+<rect x="726.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">;</text>
+<rect x="774.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">'</text>
+<rect x="30.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="52.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">SHFT</text>
+<rect x="78.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">Z</text>
+<rect x="126.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">X</text>
+<rect x="174.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">C</text>
+<rect x="222.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">V</text>
+<rect x="270.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="208.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">B</text>
+<rect x="318.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="340.0" y="184.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">DEL</text>
+<rect x="486.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="508.0" y="184.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BSPC</text>
+<rect x="534.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="208.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">N</text>
+<rect x="582.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">M</text>
+<rect x="630.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">,</text>
+<rect x="678.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">.</text>
+<rect x="726.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">/</text>
+<rect x="774.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="796.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">SHFT</text>
+<rect x="150.0" y="228.0" width="44.0" height="44.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="172.0" y="250.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">ALT</text>
+<rect x="198.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="220.0" y="251.2" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">ENTER</text>
+<rect x="246.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ffdfc9" stroke="#f5a57a" stroke-width="1"/>
+<text x="268.0" y="256.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">RAISE</text>
+<rect x="318.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="340.0" y="268.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">GUI</text>
+<rect x="486.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="508.0" y="268.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">SPACE</text>
+<rect x="558.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ffdfc9" stroke="#f5a57a" stroke-width="1"/>
+<text x="580.0" y="256.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">LOWER</text>
+<rect x="606.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#dbe9ff" stroke="#9ec2f5" stroke-width="1"/>
+<text x="628.0" y="251.2" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">GUI</text>
+<rect x="654.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="676.0" y="251.2" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">ENTER</text></g>
+<g transform="translate(0,352.0)"><text x="30.0" y="368.0" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#333">lower</text>
+<rect x="30.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="52.0" y="76.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">BT_CLR</text>
+<rect x="78.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="100.0" y="70.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BT1</text>
+<rect x="126.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="148.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BT2</text>
+<rect x="174.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="196.0" y="52.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BT3</text>
+<rect x="222.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="244.0" y="58.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BT4</text>
+<rect x="270.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#dcf5e4" stroke="#8fd6ac" stroke-width="1"/>
+<text x="292.0" y="64.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">BT5</text>
+<rect x="534.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="582.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="630.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="678.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="726.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="774.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="30.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="124.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F1</text>
+<rect x="78.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F2</text>
+<rect x="126.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F3</text>
+<rect x="174.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F4</text>
+<rect x="222.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F5</text>
+<rect x="270.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F6</text>
+<rect x="534.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F7</text>
+<rect x="582.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F8</text>
+<rect x="630.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F9</text>
+<rect x="678.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F10</text>
+<rect x="726.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F11</text>
+<rect x="774.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="124.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F12</text>
+<rect x="30.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">`</text>
+<rect x="78.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">!</text>
+<rect x="126.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">@</text>
+<rect x="174.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">#</text>
+<rect x="222.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">$</text>
+<rect x="270.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">%</text>
+<rect x="534.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">^</text>
+<rect x="582.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">&amp;</text>
+<rect x="630.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">*</text>
+<rect x="678.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">(</text>
+<rect x="726.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">)</text>
+<rect x="774.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">~</text>
+<rect x="30.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="78.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#fbf0d0" stroke="#e6c97a" stroke-width="1"/>
+<text x="100.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">EP_ON</text>
+<rect x="126.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#fbf0d0" stroke="#e6c97a" stroke-width="1"/>
+<text x="148.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">EP_OFF</text>
+<rect x="174.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#fbf0d0" stroke="#e6c97a" stroke-width="1"/>
+<text x="196.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="9" fill="#222">EP_TOG</text>
+<rect x="222.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="270.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="318.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="486.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="534.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="582.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">-</text>
+<rect x="630.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">+</text>
+<rect x="678.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">[</text>
+<rect x="726.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">]</text>
+<rect x="774.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">|</text>
+<rect x="150.0" y="228.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="198.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="246.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="318.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="486.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="558.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="606.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="654.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/></g>
+<g transform="translate(0,704.0)"><text x="30.0" y="720.0" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#333">raise</text>
+<rect x="30.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="78.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="126.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="174.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="222.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="270.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="534.0" y="42.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="582.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="630.0" y="30.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="678.0" y="36.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="726.0" y="48.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="774.0" y="54.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="30.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="124.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">`</text>
+<rect x="78.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">1</text>
+<rect x="126.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">2</text>
+<rect x="174.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">3</text>
+<rect x="222.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">4</text>
+<rect x="270.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">5</text>
+<rect x="534.0" y="90.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="112.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">6</text>
+<rect x="582.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">7</text>
+<rect x="630.0" y="78.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="100.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">8</text>
+<rect x="678.0" y="84.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="106.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">9</text>
+<rect x="726.0" y="96.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="118.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">0</text>
+<rect x="774.0" y="102.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="30.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F1</text>
+<rect x="78.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F2</text>
+<rect x="126.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F3</text>
+<rect x="174.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F4</text>
+<rect x="222.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F5</text>
+<rect x="270.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F6</text>
+<rect x="534.0" y="138.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="582.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#efe0ff" stroke="#c4a8f0" stroke-width="1"/>
+<text x="604.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">←</text>
+<rect x="630.0" y="126.0" width="44.0" height="44.0" rx="5" fill="#efe0ff" stroke="#c4a8f0" stroke-width="1"/>
+<text x="652.0" y="148.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">→</text>
+<rect x="678.0" y="132.0" width="44.0" height="44.0" rx="5" fill="#efe0ff" stroke="#c4a8f0" stroke-width="1"/>
+<text x="700.0" y="154.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">↑</text>
+<rect x="726.0" y="144.0" width="44.0" height="44.0" rx="5" fill="#efe0ff" stroke="#c4a8f0" stroke-width="1"/>
+<text x="748.0" y="166.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">↓</text>
+<rect x="774.0" y="150.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="30.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="52.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F7</text>
+<rect x="78.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="100.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F8</text>
+<rect x="126.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="148.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">F9</text>
+<rect x="174.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="196.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F10</text>
+<rect x="222.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="244.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F11</text>
+<rect x="270.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="292.0" y="208.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#222">F12</text>
+<rect x="318.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="486.0" y="162.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="534.0" y="186.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="556.0" y="208.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">+</text>
+<rect x="582.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="604.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">-</text>
+<rect x="630.0" y="174.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="652.0" y="196.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">=</text>
+<rect x="678.0" y="180.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="700.0" y="202.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">[</text>
+<rect x="726.0" y="192.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="748.0" y="214.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">]</text>
+<rect x="774.0" y="198.0" width="44.0" height="44.0" rx="5" fill="#ffffff" stroke="#b3b3b3" stroke-width="1"/>
+<text x="796.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="13" fill="#222">\</text>
+<rect x="150.0" y="228.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="198.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="246.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="318.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="486.0" y="234.0" width="44.0" height="68.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="558.0" y="234.0" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="606.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/>
+<rect x="654.0" y="229.2" width="44.0" height="44.0" rx="5" fill="#ececec" stroke="#c9c9c9" stroke-width="1"/></g>
+<text x="30.0" y="1076.0" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#555">Legend: <tspan fill="#9ec2f5">■ modifiers</tspan> <tspan fill="#f5a57a">■ layer switch (momentary)</tspan> <tspan fill="#8fd6ac">■ Bluetooth profile</tspan> <tspan fill="#e6c97a">■ external power</tspan> <tspan fill="#c4a8f0">■ navigation</tspan> <tspan fill="#c9c9c9">■ transparent (falls through)</tspan></text>
+<text x="30.0" y="1094.0" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#555">Encoder (optional): volume up / down — enabled by uncommenting CONFIG_EC11 in config/lily58.conf</text>
+</svg>
