@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lily58 keymap editor</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Lily58 <span>keymap editor</span></h1>
+      <div class="actions">
+        <button id="reload" type="button">Reload</button>
+        <button id="download" type="button">Download .keymap</button>
+        <button id="save" class="primary" type="button" disabled>Save to config/lily58.keymap</button>
+      </div>
+    </header>
+
+    <main>
+      <nav id="tabs" class="tabs" aria-label="Layers"></nav>
+      <label class="toggle">
+        <input type="checkbox" id="showAll" /> Show all layers
+      </label>
+      <div id="board"></div>
+      <div id="status" class="status"></div>
+    </main>
+
+    <datalist id="keycodes"></datalist>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
