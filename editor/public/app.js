@@ -1,4 +1,4 @@
-import { parseKeymap, serializeKeymap, rawFor } from './keymap.mjs'
+import { parseKeymap, serializeKeymap, rawFor, insertLayer as insertLayerText, removeLayer as removeLayerText } from './keymap.mjs'
 import { labelFor, kind, layerLabel, COMMON_KEYCODES } from './keys.mjs'
 import { h, initTooltips, selectInput } from './ui.mjs'
 import { openKeyEditor, openKeycodeEditor, openHelp } from './editors.mjs'
@@ -59,7 +59,7 @@ const CONF_NUMBERS = [
 /* ------------------------------------------------------------------ state */
 
 const state = {
-  keymap: { text: '', layers: [] },
+  keymap: { text: '', saved: '', layers: [] },
   conf: { text: '', saved: '' },
   layout: { text: '', saved: '' },
   dirty: false,
@@ -112,7 +112,7 @@ function setStatus(msg, kind = '') {
 function updateDirty() {
   const keymapNow = serializeKeymap(state.keymap.text, state.keymap.layers)
   const dirty =
-    keymapNow !== state.keymap.text ||
+    keymapNow !== state.keymap.saved ||
     state.conf.text !== state.conf.saved ||
     state.layout.text !== state.layout.saved
   state.dirty = dirty
@@ -128,6 +128,7 @@ let future = []
 
 function snapshot() {
   return {
+    keymapText: state.keymap.text,
     layers: structuredClone(state.keymap.layers),
     conf: state.conf.text,
     layout: state.layout.text,
@@ -141,6 +142,7 @@ function pushHistory() {
 }
 
 function restore(s) {
+  state.keymap.text = s.keymapText
   state.keymap.layers = s.layers
   state.conf.text = s.conf
   state.layout.text = s.layout
@@ -171,6 +173,7 @@ async function load() {
     fetch('/api/layout').then(r => r.json()),
   ])
   state.keymap.text = km.text
+  state.keymap.saved = km.text
   state.keymap.layers = parseKeymap(km.text)
   state.conf.text = cf.text
   state.conf.saved = cf.text
@@ -202,13 +205,34 @@ function syncNav() {
 function renderKeymap() {
   const container = els.keymap
   container.replaceChildren()
+  const canRemove = state.keymap.layers.length > 1
   state.keymap.layers.forEach((layer, li) => {
+    const removeBtn = h('button', {
+      type: 'button',
+      class: 'layer-remove',
+      text: '✕',
+      title: 'Remove this layer',
+      tip: 'Remove this layer and its bindings.',
+      disabled: !canRemove,
+    })
+    removeBtn.addEventListener('click', () => removeLayer(li))
+
     const head = h('div', { class: 'layer-head' },
       h('span', { class: 'layer-dot', style: { background: COLORS[li % COLORS.length] } }),
       h('span', { class: 'layer-name', text: layer.name.replace(/_layer$/, '') }),
-      h('span', { class: 'layer-count', text: `${layer.bindings.bindings.length} keys` }))
+      h('span', { class: 'layer-count', text: `${layer.bindings.bindings.length} keys` }),
+      removeBtn)
     container.appendChild(h('section', { class: 'layer-block' }, head, renderBoard(li), renderEncoder(li)))
   })
+
+  const addBtn = h('button', {
+    type: 'button',
+    class: 'layer-add',
+    text: '+ Add layer',
+    tip: 'Append a new layer (every key transparent). ZMK defaults to 5 layers; more need CONFIG_ZMK_KEYMAP_LAYERS.',
+  })
+  addBtn.addEventListener('click', addLayer)
+  container.appendChild(addBtn)
 }
 
 function renderBoard(li) {
@@ -242,15 +266,9 @@ function renderBoard(li) {
     if (shift) key.appendChild(h('span', { class: 'key-shift', text: shift }))
     key.appendChild(h('span', { class: 'key-main', text: main }))
     key.addEventListener('click', () => editKey(li, i))
-    key.addEventListener('mouseenter', () => highlight(i, true))
-    key.addEventListener('mouseleave', () => highlight(i, false))
     board.appendChild(key)
   })
   return board
-}
-
-function highlight(i, on) {
-  document.querySelectorAll(`.key[data-ki="${i}"]`).forEach(el => el.classList.toggle('hl', on))
 }
 
 function renderEncoder(li) {
@@ -382,6 +400,38 @@ function editEncoder(li, idx) {
   })
 }
 
+/* ------------------------------------------------------------------ layers */
+
+function nextLayerName() {
+  const names = new Set(state.keymap.layers.map(l => l.name))
+  let n = state.keymap.layers.length
+  while (names.has(`layer_${n}`)) n++
+  return `layer_${n}`
+}
+
+function addLayer() {
+  pushHistory()
+  const name = nextLayerName()
+  const text = insertLayerText(state.keymap.text, state.keymap.layers, name, POSITIONS.length)
+  state.keymap.text = text
+  state.keymap.layers = parseKeymap(text)
+  updateDirty()
+  render()
+  setStatus(`Added ${layerLabel(state.keymap.layers[state.keymap.layers.length - 1], state.keymap.layers.length - 1)}`, 'ok')
+}
+
+function removeLayer(li) {
+  if (state.keymap.layers.length <= 1) return
+  pushHistory()
+  const label = layerLabel(state.keymap.layers[li], li)
+  const text = removeLayerText(state.keymap.text, state.keymap.layers, li)
+  state.keymap.text = text
+  state.keymap.layers = parseKeymap(text)
+  updateDirty()
+  render()
+  setStatus(`Removed ${label}`, 'ok')
+}
+
 /* ------------------------------------------------------------------ settings */
 
 function setConfToggle(opt, on) {
@@ -444,6 +494,7 @@ async function save() {
     return
   }
   state.keymap.text = keymapText
+  state.keymap.saved = keymapText
   state.keymap.layers = parseKeymap(keymapText)
   state.conf.saved = state.conf.text
   state.layout.saved = state.layout.text

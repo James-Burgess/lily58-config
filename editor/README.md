@@ -16,7 +16,8 @@ Then open **http://127.0.0.1:8787**.
 - **Keymap** — every layer at once, drawn with the real staggered Lily58 shape
   (positions from `assets/keymap.svg`). Click a key to edit its binding; keycaps
   show the shifted symbol for `&kp` keys. Color-coded by behavior, with a legend.
-  Hovering a key highlights the same physical key on every layer.
+  Each layer header has a **✕** to remove the layer; **+ Add layer** at the bottom
+  appends a new (transparent) layer.
 - **Encoder** — the row under each layer edits `sensor-bindings`: behavior plus
   the clockwise / counter-clockwise keycodes.
 - **Settings** — `config/lily58.conf`, with toggles for the OLED display, encoder,

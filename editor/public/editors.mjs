@@ -264,11 +264,11 @@ export function openHelp() {
       h('h3', { text: 'How to use' }),
       h('span', { class: 'dlg-sub', text: 'offline Lily58 editor' })),
     h('div', { class: 'help-grid' },
-      helpCard('Edit a key', 'Click any keycap to choose what it does. Every layer is shown at once; hovering a key highlights the same key on the other layers.'),
+      helpCard('Edit a key', 'Click any keycap to choose what it does. Every layer is shown at once, with an Add/Remove button on each layer.'),
       helpCard('Shift view', 'On the picker, each keycap shows its Shift symbol in the corner — e.g. <code>1</code> → <code>!</code>, <code>;</code> → <code>:</code>.'),
       helpCard('Encoder', 'Use the row under each layer to set the clockwise and counter-clockwise actions.'),
       helpCard('Settings', 'Toggle common ZMK options or edit the raw <code>.conf</code> directly.'),
-      helpCard('Layout', 'Edit the ZMK Studio physical layout JSON.'),
+      helpCard('Layers', 'Use <b>+ Add layer</b> to append a transparent layer and <b>✕</b> on a layer to remove it.'),
       helpCard('Save & undo', 'One Save writes all three files. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo.')),
     h('div', { class: 'row' },
       h('button', { id: 'help-close', class: 'primary', type: 'button', text: 'Got it' })))

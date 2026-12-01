@@ -88,8 +88,19 @@ export function parseKeymap(text) {
     if (!bm) continue
 
     const b = innerOffsets(bodyStart, bm)
+
+    // Span of the whole node, from the start of the line holding its name
+    // through the terminating `};`. Used to insert / remove whole layers.
+    let nodeStart = m.index
+    while (nodeStart > 0 && text[nodeStart - 1] !== '\n') nodeStart--
+    let nodeEnd = close + 1 // just past the `}` of `};`
+    while (nodeEnd < text.length && text[nodeEnd] !== ';') nodeEnd++
+    nodeEnd++ // just past `;`
+
     const layer = {
       name: m[1],
+      nodeStart,
+      nodeEnd,
       innerStart: b.innerStart,
       innerEnd: b.innerEnd,
       bindings: parseBindingChunks(text.slice(b.innerStart, b.innerEnd)),
@@ -143,4 +154,34 @@ export function serializeKeymap(text, layers) {
 
 export function rawFor(b) {
   return b.behavior + (b.params.length ? ' ' + b.params.join(' ') : '')
+}
+
+/* ------------------------------------------------------------------ layers */
+
+// Render a brand-new layer node. Every key is transparent so the new layer
+// falls through to the ones beneath until you edit it.
+export function makeLayerNode(name, keyCount, sensor = '&inc_dec_kp C_VOL_UP C_VOL_DN') {
+  const keys = Array.from({ length: keyCount }, () => '&trans').join(' ')
+  return `        ${name} {\n` +
+    `            bindings = <\n  ${keys}\n            >;\n\n` +
+    `            sensor-bindings = <${sensor}>;\n` +
+    `        };`
+}
+
+// Insert a new layer (after the last existing one) and return the new text.
+export function insertLayer(text, layers, name, keyCount) {
+  if (!layers.length) return text // UI never removes the last layer
+  const node = makeLayerNode(name, keyCount)
+  const at = layers[layers.length - 1].nodeEnd
+  return text.slice(0, at) + '\n\n' + node + text.slice(at)
+}
+
+// Remove the layer at `index` (its node plus the following line break) and
+// return the new text.
+export function removeLayer(text, layers, index) {
+  const L = layers[index]
+  if (!L) return text
+  let end = L.nodeEnd
+  while (end < text.length && (text[end] === '\n' || text[end] === '\r')) end++
+  return text.slice(0, L.nodeStart) + text.slice(end)
 }
