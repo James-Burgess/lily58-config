@@ -107,12 +107,50 @@ const COMMON_KEYCODES = [
   'C_VOL_UP', 'C_VOL_DN', 'C_MUTE', 'C_PP', 'C_NEXT', 'C_PREV',
 ]
 
+const KEYCODE_GROUPS = [
+  { name: 'Letters', codes: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') },
+  { name: 'Numbers', codes: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N0'] },
+  { name: 'Modifiers', codes: ['LSHFT', 'LCTRL', 'LALT', 'LGUI', 'RSHFT', 'RCTRL', 'RALT', 'RGUI'] },
+  { name: 'Editing', codes: ['ESC', 'TAB', 'ENTER', 'SPACE', 'BSPC', 'DELETE', 'INSERT', 'HOME', 'END', 'PG_UP', 'PG_DN'] },
+  { name: 'Arrows', codes: ['LEFT', 'RIGHT', 'UP', 'DOWN'] },
+  {
+    name: 'Symbols',
+    codes: ['GRAVE', 'MINUS', 'EQUAL', 'LBKT', 'RBKT', 'BSLH', 'SEMI', 'SQT', 'COMMA', 'DOT', 'FSLH',
+      'EXCL', 'AT', 'HASH', 'DOLLAR', 'PRCNT', 'CARET', 'AMPS', 'STAR', 'LPAR', 'RPAR', 'UNDER',
+      'PLUS', 'PIPE', 'TILDE', 'COLON', 'DQT', 'LBRC', 'RBRC'],
+  },
+  { name: 'Media', codes: ['C_VOL_UP', 'C_VOL_DN', 'C_MUTE', 'C_PP', 'C_NEXT', 'C_PREV'] },
+]
+
+const CONF_TOGGLES = [
+  { name: 'CONFIG_ZMK_DISPLAY', label: 'OLED display', tip: 'Enable the 128×32 OLED status screen on each half.' },
+  {
+    name: 'CONFIG_EC11', label: 'Encoder', tip: 'Enable the rotary encoder (volume knob).',
+    also: ['CONFIG_EC11_TRIGGER_GLOBAL_THREAD'],
+  },
+  { name: 'CONFIG_ZMK_SLEEP', label: 'Deep sleep', tip: 'Allow the keyboard to enter deep sleep after it has been idle.' },
+  { name: 'CONFIG_ZMK_POINTING', label: 'Mouse / pointing', tip: 'Enable mouse movement and scroll behaviors.' },
+  { name: 'CONFIG_ZMK_HID_INDICATORS', label: 'HID indicators', tip: 'Mirror host LED state (caps lock, etc.) back to the keyboard.' },
+  { name: 'CONFIG_BT_CTLR_TX_PWR_PLUS_8', label: 'Max Bluetooth TX power', tip: 'Transmit at +8 dBm for better range, at the cost of battery life.' },
+]
+
+const CONF_NUMBERS = [
+  {
+    name: 'CONFIG_ZMK_IDLE_TIMEOUT', label: 'Idle timeout (ms)', placeholder: '30000',
+    tip: 'How long without key presses before the keyboard goes idle. Default 30000.',
+  },
+  {
+    name: 'CONFIG_ZMK_IDLE_SLEEP_TIMEOUT', label: 'Sleep timeout (ms)', placeholder: '900000',
+    tip: 'How long before deep sleep (needs deep sleep enabled). Default 900000.',
+  },
+]
+
 /* ------------------------------------------------------------------ state */
 
 const state = {
   keymap: { text: '', layers: [] },
-  conf: { text: '' },
-  layout: { text: '' },
+  conf: { text: '', saved: '' },
+  layout: { text: '', saved: '' },
   dirty: false,
   view: 'keymap',
 }
@@ -121,12 +159,13 @@ const els = {
   keymap: document.getElementById('keymap'),
   confRaw: document.getElementById('conf-raw'),
   layoutRaw: document.getElementById('layout-raw'),
-  optDisplay: document.getElementById('opt-display'),
-  optEncoder: document.getElementById('opt-encoder'),
+  settingsList: document.getElementById('settings-list'),
   status: document.getElementById('status'),
   save: document.getElementById('save'),
   reload: document.getElementById('reload'),
+  help: document.getElementById('help'),
   viewTitle: document.getElementById('view-title'),
+  dirtyDot: document.getElementById('dirty-dot'),
   keycodes: document.getElementById('keycodes'),
   views: {
     keymap: document.getElementById('view-keymap'),
@@ -149,6 +188,10 @@ function layerName(n) {
   const layer = state.keymap.layers[n]
   if (layer) return layer.name.replace(/_layer$/, '').toUpperCase()
   return 'L' + n
+}
+
+function shortLayer(n) {
+  return layerName(n).replace(/_layer$/, '')
 }
 
 function labelFor(b) {
@@ -239,14 +282,58 @@ function setStatus(msg, kind = '') {
   statusTimer = setTimeout(() => els.status.classList.remove('show'), 2600)
 }
 
-function markDirty() {
-  state.dirty = true
-  els.save.disabled = false
+/* ------------------------------------------------------------------ dirty */
+
+function updateDirty() {
+  const keymapNow = serializeKeymap(state.keymap.text, state.keymap.layers)
+  const dirty =
+    keymapNow !== state.keymap.text ||
+    state.conf.text !== state.conf.saved ||
+    state.layout.text !== state.layout.saved
+  state.dirty = dirty
+  els.save.disabled = !dirty
+  els.dirtyDot.hidden = !dirty
+  document.title = (dirty ? '● ' : '') + 'Lily58'
 }
 
-function clearDirty() {
-  state.dirty = false
-  els.save.disabled = true
+/* ------------------------------------------------------------------ history */
+
+let history = []
+let future = []
+
+function snapshot() {
+  return {
+    layers: structuredClone(state.keymap.layers),
+    conf: state.conf.text,
+    layout: state.layout.text,
+  }
+}
+
+function pushHistory() {
+  history.push(snapshot())
+  if (history.length > 100) history.shift()
+  future = []
+}
+
+function restore(s) {
+  state.keymap.layers = s.layers
+  state.conf.text = s.conf
+  state.layout.text = s.layout
+  render()
+}
+
+function undo() {
+  if (!history.length) return
+  future.push(snapshot())
+  restore(history.pop())
+  setStatus('Undo')
+}
+
+function redo() {
+  if (!future.length) return
+  history.push(snapshot())
+  restore(future.pop())
+  setStatus('Redo')
 }
 
 /* ------------------------------------------------------------------ load */
@@ -261,8 +348,11 @@ async function load() {
   state.keymap.text = km.text
   state.keymap.layers = parseKeymap(km.text)
   state.conf.text = cf.text
+  state.conf.saved = cf.text
   state.layout.text = lay.text
-  clearDirty()
+  state.layout.saved = lay.text
+  history = []
+  future = []
   render()
   setStatus('Loaded ' + km.path, 'ok')
 }
@@ -274,6 +364,7 @@ function render() {
   renderConf()
   renderLayout()
   syncNav()
+  updateDirty()
 }
 
 function syncNav() {
@@ -288,7 +379,7 @@ function renderKeymap() {
   container.replaceChildren()
   state.keymap.layers.forEach((layer, li) => {
     const section = document.createElement('section')
-    section.className = 'layer'
+    section.className = 'layer-block'
 
     const head = document.createElement('div')
     head.className = 'layer-head'
@@ -297,13 +388,14 @@ function renderKeymap() {
     dot.style.background = ['#6cb2ff', '#f59e0b', '#a78bfa', '#4ade80', '#fb7185'][li % 5]
     const name = document.createElement('span')
     name.className = 'layer-name'
-    name.textContent = layer.name
+    name.textContent = layer.name.replace(/_layer$/, '')
     const count = document.createElement('span')
     count.className = 'layer-count'
     count.textContent = `${layer.bindings.bindings.length} keys`
     head.append(dot, name, count)
     section.appendChild(head)
     section.appendChild(renderBoard(li))
+    section.appendChild(renderEncoder(li))
     container.appendChild(section)
   })
 }
@@ -327,6 +419,7 @@ function renderBoard(li) {
     const key = document.createElement('button')
     key.type = 'button'
     key.className = 'key'
+    key.dataset.ki = String(i)
     key.style.left = (p.x - ORIGIN) * SCALE + PAD + 'px'
     key.style.top = (p.y - ORIGIN) * SCALE + PAD + 'px'
     key.style.width = p.w * SCALE + 'px'
@@ -354,23 +447,301 @@ function renderBoard(li) {
     mn.textContent = main
     key.appendChild(mn)
     key.addEventListener('click', () => openEditor(li, i))
+    key.addEventListener('mouseenter', () => {
+      document.querySelectorAll(`.key[data-ki="${i}"]`).forEach(el => el.classList.add('hl'))
+    })
+    key.addEventListener('mouseleave', () => {
+      document.querySelectorAll(`.key[data-ki="${i}"]`).forEach(el => el.classList.remove('hl'))
+    })
     board.appendChild(key)
   })
   return board
 }
 
+function renderEncoder(li) {
+  const layer = state.keymap.layers[li]
+  const row = document.createElement('div')
+  row.className = 'encoder'
+
+  const binding = layer.sensor?.bindings.bindings[0]
+  if (!binding) {
+    const empty = document.createElement('span')
+    empty.className = 'encoder-empty'
+    empty.textContent = 'No encoder binding on this layer'
+    row.appendChild(empty)
+    return row
+  }
+
+  const icon = document.createElement('span')
+  icon.className = 'encoder-icon'
+  icon.textContent = '⟳'
+  icon.dataset.tip = 'Rotary encoder for this layer. Pick a behavior and the two keycodes.'
+  row.appendChild(icon)
+
+  const label = document.createElement('span')
+  label.className = 'encoder-label'
+  label.textContent = 'Encoder'
+  row.appendChild(label)
+
+  const beh = document.createElement('select')
+  beh.className = 'enc-beh'
+  beh.dataset.tip = '&inc_dec_kp sends keycodes; &inc_dec_cp sends consumer (media) codes.'
+  const known = ['&inc_dec_kp', '&inc_dec_cp']
+  const options = known.includes(binding.behavior) ? known : [binding.behavior, ...known]
+  for (const v of options) {
+    const o = document.createElement('option')
+    o.value = v
+    o.textContent = v === '&inc_dec_kp' ? 'Key press' : v === '&inc_dec_cp' ? 'Consumer' : v
+    beh.appendChild(o)
+  }
+  beh.value = binding.behavior
+  beh.addEventListener('change', () => {
+    pushHistory()
+    binding.behavior = beh.value
+    updateDirty()
+    renderKeymap()
+    setStatus('Encoder behavior → ' + beh.value, 'ok')
+  })
+  row.appendChild(beh)
+
+  const dirs = [
+    { idx: 0, name: 'CW', tip: 'Clockwise (turn right)' },
+    { idx: 1, name: 'CCW', tip: 'Counter-clockwise (turn left)' },
+  ]
+  for (const d of dirs) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'enc-key'
+    btn.dataset.tip = d.tip + ' — click to change the keycode'
+    const k = binding.params[d.idx] || ''
+    const { main, shift } = labelFor({ behavior: '&kp', params: [k] })
+    const dirTag = document.createElement('span')
+    dirTag.className = 'enc-dir'
+    dirTag.textContent = d.name
+    btn.appendChild(dirTag)
+    if (shift) {
+      const s = document.createElement('span')
+      s.className = 'key-shift'
+      s.textContent = shift
+      btn.appendChild(s)
+    }
+    const m = document.createElement('span')
+    m.className = 'key-main'
+    m.textContent = main || '—'
+    btn.appendChild(m)
+    btn.addEventListener('click', () => openEncoderEditor(li, d.idx))
+    row.appendChild(btn)
+  }
+
+  return row
+}
+
 function renderConf() {
-  const text = state.conf.text
-  els.optDisplay.checked = /^\s*CONFIG_ZMK_DISPLAY=y\s*$/m.test(text)
-  els.optEncoder.checked = /^\s*CONFIG_EC11=y\s*$/m.test(text)
-  els.confRaw.value = text
+  const list = els.settingsList
+  list.replaceChildren()
+
+  for (const opt of CONF_TOGGLES) {
+    const on = new RegExp(`^[ \\t]*${opt.name}=y[ \\t]*$`, 'm').test(state.conf.text)
+    const row = document.createElement('label')
+    row.className = 'setting'
+    row.dataset.conf = opt.name
+    row.dataset.type = 'bool'
+    row.dataset.tip = opt.tip
+
+    const name = document.createElement('span')
+    name.className = 'setting-name'
+    name.textContent = opt.label
+    const desc = document.createElement('span')
+    desc.className = 'setting-desc'
+    desc.textContent = opt.name
+    const cb = document.createElement('input')
+    cb.type = 'checkbox'
+    cb.checked = on
+    cb.addEventListener('change', () => setConfToggle(opt, cb.checked))
+    row.append(name, desc, cb)
+    list.appendChild(row)
+  }
+
+  for (const opt of CONF_NUMBERS) {
+    const m = new RegExp(`^[ \\t]*${opt.name}=(\\d+)[ \\t]*$`, 'm').exec(state.conf.text)
+    const row = document.createElement('label')
+    row.className = 'setting setting-number'
+    row.dataset.conf = opt.name
+    row.dataset.type = 'number'
+    row.dataset.tip = opt.tip
+
+    const name = document.createElement('span')
+    name.className = 'setting-name'
+    name.textContent = opt.label
+    const desc = document.createElement('span')
+    desc.className = 'setting-desc'
+    desc.textContent = opt.name
+    const inp = document.createElement('input')
+    inp.type = 'number'
+    inp.min = '0'
+    inp.placeholder = opt.placeholder || ''
+    inp.value = m ? m[1] : ''
+    inp.addEventListener('change', () => setConfNumber(opt.name, inp.value))
+    row.append(name, desc, inp)
+    list.appendChild(row)
+  }
+
+  els.confRaw.value = state.conf.text
+}
+
+function syncSettingsControls() {
+  els.settingsList.querySelectorAll('[data-conf]').forEach(row => {
+    const name = row.dataset.conf
+    const input = row.querySelector('input')
+    if (!input) return
+    if (row.dataset.type === 'bool') {
+      input.checked = new RegExp(`^[ \\t]*${name}=y[ \\t]*$`, 'm').test(state.conf.text)
+    } else {
+      const m = new RegExp(`^[ \\t]*${name}=(\\d+)[ \\t]*$`, 'm').exec(state.conf.text)
+      input.value = m ? m[1] : ''
+    }
+  })
 }
 
 function renderLayout() {
   els.layoutRaw.value = state.layout.text
 }
 
-/* ------------------------------------------------------------------ edit */
+/* ------------------------------------------------------------------ modal bits */
+
+function dlgLabel(text, tip) {
+  const row = document.createElement('div')
+  row.className = 'dlg-label-row'
+  const lab = document.createElement('span')
+  lab.className = 'dlg-label'
+  lab.textContent = text
+  row.appendChild(lab)
+  if (tip) {
+    const q = document.createElement('span')
+    q.className = 'dlg-hint'
+    q.textContent = '?'
+    q.dataset.tip = tip
+    row.appendChild(q)
+  }
+  return row
+}
+
+function selectInput(options, value, onChange) {
+  const sel = document.createElement('select')
+  sel.className = 'param-input'
+  options.forEach(([val, label]) => {
+    const o = document.createElement('option')
+    o.value = val
+    o.textContent = label
+    sel.appendChild(o)
+  })
+  sel.value = value
+  sel.addEventListener('change', () => onChange(sel.value))
+  return sel
+}
+
+function keycodeChips(onPick) {
+  const wrap = document.createElement('div')
+  wrap.className = 'chips'
+  KEYCODE_GROUPS.forEach(group => {
+    const g = document.createElement('div')
+    g.className = 'chip-group'
+    const label = document.createElement('span')
+    label.className = 'chip-label'
+    label.textContent = group.name
+    g.appendChild(label)
+    const row = document.createElement('div')
+    row.className = 'chip-row'
+    group.codes.forEach(code => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'chip'
+      b.textContent = prettyKey(code)
+      b.dataset.tip = code
+      b.addEventListener('click', () => onPick(code))
+      row.appendChild(b)
+    })
+    g.appendChild(row)
+    wrap.appendChild(g)
+  })
+  return wrap
+}
+
+function keycodeField(initialValue, onChange) {
+  const wrap = document.createElement('div')
+  wrap.className = 'kf'
+  wrap.appendChild(dlgLabel('Keycode', 'The ZMK keycode. Type to search, or tap a quick key below.'))
+
+  const inp = document.createElement('input')
+  inp.className = 'param-input'
+  inp.setAttribute('list', 'keycodes')
+  inp.autocomplete = 'off'
+  inp.spellcheck = false
+  inp.value = initialValue || ''
+  wrap.appendChild(inp)
+
+  const hint = document.createElement('div')
+  hint.className = 'shift-hint'
+  wrap.appendChild(hint)
+
+  function syncHint() {
+    const k = inp.value.trim()
+    const s = SHIFT_MAP[k]
+    hint.textContent = s ? `Shift: ${s}` : ''
+    hint.hidden = !s
+  }
+  inp.addEventListener('input', () => {
+    syncHint()
+    onChange(inp.value.trim())
+  })
+  syncHint()
+
+  wrap.appendChild(keycodeChips(code => {
+    inp.value = code
+    syncHint()
+    onChange(code)
+    inp.focus()
+  }))
+
+  return { node: wrap, getValue: () => inp.value.trim(), focus: () => inp.focus() }
+}
+
+function showError(el, msg) {
+  el.textContent = msg
+  el.hidden = false
+}
+
+function validateBinding(b) {
+  if (!b) return 'Pick a behavior first.'
+  if (b.behavior === '&kp' && !b.params[0]) return 'Enter a keycode.'
+  if (b.behavior === '&mo' && !b.params[0]) return 'Choose a layer.'
+  if (b.behavior === '&lt' && (!b.params[0] || !b.params[1])) return 'Choose a layer and a keycode.'
+  if (b.behavior === '&bt' && !b.params[0]) return 'Choose a Bluetooth action.'
+  if (b.behavior === '&ext_power' && !b.params[0]) return 'Choose a power action.'
+  return ''
+}
+
+function makeOverlay(inner) {
+  const overlay = document.createElement('div')
+  overlay.className = 'overlay'
+  overlay.innerHTML = inner
+  document.body.appendChild(overlay)
+  return overlay
+}
+
+function wireClose(overlay, onKey) {
+  const close = () => {
+    overlay.remove()
+    document.removeEventListener('keydown', onKey)
+  }
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) close()
+  })
+  document.addEventListener('keydown', onKey)
+  return close
+}
+
+/* ------------------------------------------------------------------ key editor */
 
 function openEditor(li, ki) {
   const layer = state.keymap.layers[li]
@@ -378,9 +749,7 @@ function openEditor(li, ki) {
 
   let current = { behavior: binding.behavior, params: [...binding.params], raw: rawFor(binding) }
 
-  const overlay = document.createElement('div')
-  overlay.className = 'overlay'
-  overlay.innerHTML = `
+  const overlay = makeOverlay(`
     <div class="dialog dialog-edit" role="dialog" aria-modal="true">
       <div class="dlg-head">
         <h3>${escapeHtml(layer.name.replace(/_layer$/, ''))}</h3>
@@ -403,18 +772,19 @@ function openEditor(li, ki) {
 
       <div id="params-area"></div>
 
+      <div class="dlg-error" id="dlg-error" hidden></div>
       <div class="row">
         <button id="ed-cancel" type="button">Cancel</button>
         <button id="ed-apply" class="primary" type="button">Apply</button>
       </div>
-    </div>`
-  document.body.appendChild(overlay)
+    </div>`)
 
   const behList = overlay.querySelector('#beh-list')
   const paramsArea = overlay.querySelector('#params-area')
   const pvCap = overlay.querySelector('#pv-cap')
   const pvBeh = overlay.querySelector('#pv-beh')
   const pvRaw = overlay.querySelector('#pv-raw')
+  const errorEl = overlay.querySelector('#dlg-error')
 
   function computeBinding() {
     if (current.behavior === '__custom__') {
@@ -429,7 +799,7 @@ function openEditor(li, ki) {
     const b = computeBinding()
     pvCap.replaceChildren()
     if (!b) {
-      pvCap.classList.remove('mod', 'nav', 'layer', 'bt', 'power', 'trans', 'sys', 'key')
+      pvCap.className = 'preview-cap'
       pvBeh.textContent = ''
       pvRaw.textContent = '—'
       return
@@ -451,80 +821,35 @@ function openEditor(li, ki) {
     pvRaw.textContent = rawFor(b)
   }
 
-  function dlgLabel(text, tip) {
-    const row = document.createElement('div')
-    row.className = 'dlg-label-row'
-    const lab = document.createElement('span')
-    lab.className = 'dlg-label'
-    lab.textContent = text
-    row.appendChild(lab)
-    if (tip) {
-      const q = document.createElement('span')
-      q.className = 'dlg-hint'
-      q.textContent = '?'
-      q.dataset.tip = tip
-      row.appendChild(q)
-    }
-    return row
-  }
-
-  function selectInput(options, value, onChange) {
-    const sel = document.createElement('select')
-    sel.className = 'param-input'
-    options.forEach(([val, label]) => {
-      const o = document.createElement('option')
-      o.value = val
-      o.textContent = label
-      sel.appendChild(o)
-    })
-    sel.value = value
-    sel.addEventListener('change', () => onChange(sel.value))
-    return sel
-  }
-
   function buildParams(def) {
     paramsArea.replaceChildren()
     if (!def.params) return
 
     if (def.params === 'keycode') {
-      paramsArea.appendChild(dlgLabel('Keycode', 'The ZMK keycode. Start typing to search — e.g. A, N1, ESC, C_VOL_UP.'))
-      const inp = document.createElement('input')
-      inp.className = 'param-input'
-      inp.setAttribute('list', 'keycodes')
-      inp.autocomplete = 'off'
-      inp.spellcheck = false
-      inp.value = current.params[0] || ''
-      inp.addEventListener('input', () => {
-        current.params = [inp.value.trim()]
+      const field = keycodeField(current.params[0] || '', v => {
+        current.params = [v]
         updatePreview()
       })
-      paramsArea.appendChild(inp)
+      paramsArea.appendChild(field.node)
     } else if (def.params === 'layer') {
       paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to while held.'))
-      const opts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${L.name.replace(/_layer$/, '').toUpperCase()}`])
+      const opts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${shortLayer(i)}`])
       paramsArea.appendChild(selectInput(opts, current.params[0] || '1', v => {
         current.params = [v]
         updatePreview()
       }))
     } else if (def.params === 'layerKey') {
       paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to while held.'))
-      const lopts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${L.name.replace(/_layer$/, '').toUpperCase()}`])
+      const lopts = state.keymap.layers.map((L, i) => [String(i), `${i} · ${shortLayer(i)}`])
       paramsArea.appendChild(selectInput(lopts, current.params[0] || '1', v => {
         current.params = [v, current.params[1] || '']
         updatePreview()
       }))
-      paramsArea.appendChild(dlgLabel('Keycode', 'The key typed on a quick tap.'))
-      const inp = document.createElement('input')
-      inp.className = 'param-input'
-      inp.setAttribute('list', 'keycodes')
-      inp.autocomplete = 'off'
-      inp.spellcheck = false
-      inp.value = current.params[1] || ''
-      inp.addEventListener('input', () => {
-        current.params = [current.params[0] || '1', inp.value.trim()]
+      const field = keycodeField(current.params[1] || '', v => {
+        current.params = [current.params[0] || '1', v]
         updatePreview()
       })
-      paramsArea.appendChild(inp)
+      paramsArea.appendChild(field.node)
     } else if (def.params === 'bt') {
       paramsArea.appendChild(dlgLabel('Profile', 'Which paired device slot to switch to, or clear the current one.'))
       const opts = [
@@ -560,6 +885,7 @@ function openEditor(li, ki) {
   function selectBehavior(def, btn) {
     behList.querySelectorAll('.beh-option').forEach(o => o.classList.remove('selected'))
     btn.classList.add('selected')
+    errorEl.hidden = true
     const prev = computeBinding()
     current.behavior = def.v
     if (def.params === 'raw') {
@@ -567,14 +893,14 @@ function openEditor(li, ki) {
     } else {
       current.params = def.params === 'bt' ? ['BT_SEL', '0']
         : def.params === 'power' ? ['EP_ON']
+        : def.params === 'layer' ? ['1']
         : def.params === 'layerKey' ? ['1', '']
-        : []
+        : ['']
     }
     buildParams(def)
     updatePreview()
   }
 
-  // build behavior list
   BEHAVIORS.forEach(def => {
     const btn = document.createElement('button')
     btn.type = 'button'
@@ -585,41 +911,39 @@ function openEditor(li, ki) {
     behList.appendChild(btn)
   })
 
-  // initial selection
   const known = BEHAVIORS.find(x => x.v === binding.behavior)
   const initDef = known || BEHAVIORS[BEHAVIORS.length - 1]
   if (known) {
     current.params = [...binding.params]
-    buildParams(initDef)
   } else {
     current.raw = rawFor(binding)
-    buildParams(initDef)
   }
+  buildParams(initDef)
   behList.children[BEHAVIORS.indexOf(initDef)].classList.add('selected')
   updatePreview()
 
-  function close() {
-    overlay.remove()
-    document.removeEventListener('keydown', onKey)
-  }
   function apply() {
     const b = computeBinding()
-    if (!b) return
+    const err = validateBinding(b)
+    if (err) {
+      showError(errorEl, err)
+      return
+    }
+    pushHistory()
     binding.behavior = b.behavior
     binding.params = b.params
-    markDirty()
+    updateDirty()
     close()
     renderKeymap()
-    setStatus(`Edited ${layer.name} key ${ki + 1}`)
+    setStatus(`Edited ${layer.name.replace(/_layer$/, '')} key ${ki + 1}`, 'ok')
   }
+
   function onKey(e) {
     if (e.key === 'Escape') close()
     if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') apply()
   }
-  document.addEventListener('keydown', onKey)
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) close()
-  })
+
+  const close = wireClose(overlay, onKey)
   overlay.querySelector('#ed-cancel').addEventListener('click', close)
   overlay.querySelector('#ed-apply').addEventListener('click', apply)
 
@@ -630,20 +954,151 @@ function openEditor(li, ki) {
   }
 }
 
+/* ------------------------------------------------------------------ encoder editor */
+
+function openEncoderEditor(li, idx) {
+  const layer = state.keymap.layers[li]
+  const binding = layer.sensor?.bindings.bindings[0]
+  if (!binding) return
+
+  let value = binding.params[idx] || ''
+  const dirName = idx === 0 ? 'Clockwise' : 'Counter-clockwise'
+
+  const overlay = makeOverlay(`
+    <div class="dialog dialog-edit" role="dialog" aria-modal="true">
+      <div class="dlg-head">
+        <h3>Encoder</h3>
+        <span class="dlg-sub">${escapeHtml(layer.name.replace(/_layer$/, ''))} · ${dirName}</span>
+      </div>
+      <div class="preview">
+        <div class="preview-cap" id="pv-cap"></div>
+        <div class="preview-meta">
+          <div class="preview-beh">${dirName}</div>
+          <code class="preview-raw" id="pv-raw"></code>
+        </div>
+      </div>
+      <div id="params-area"></div>
+      <div class="dlg-error" id="dlg-error" hidden></div>
+      <div class="row">
+        <button id="ed-cancel" type="button">Cancel</button>
+        <button id="ed-apply" class="primary" type="button">Apply</button>
+      </div>
+    </div>`)
+
+  const pvCap = overlay.querySelector('#pv-cap')
+  const pvRaw = overlay.querySelector('#pv-raw')
+  const paramsArea = overlay.querySelector('#params-area')
+  const errorEl = overlay.querySelector('#dlg-error')
+
+  function updatePreview() {
+    pvCap.replaceChildren()
+    const k = kind({ behavior: '&kp', params: [value] })
+    pvCap.className = 'preview-cap' + (k === 'key' ? '' : ' ' + k)
+    const { main, shift } = labelFor({ behavior: '&kp', params: [value] })
+    if (shift) {
+      const s = document.createElement('span')
+      s.className = 'key-shift'
+      s.textContent = shift
+      pvCap.appendChild(s)
+    }
+    const m = document.createElement('span')
+    m.className = 'key-main'
+    m.textContent = main || '—'
+    pvCap.appendChild(m)
+    pvRaw.textContent = value ? '&kp ' + value : '—'
+  }
+
+  const field = keycodeField(value, v => {
+    value = v
+    updatePreview()
+  })
+  paramsArea.appendChild(field.node)
+  updatePreview()
+
+  function apply() {
+    if (!value) {
+      showError(errorEl, 'Enter a keycode.')
+      return
+    }
+    pushHistory()
+    binding.params[idx] = value
+    updateDirty()
+    close()
+    renderKeymap()
+    setStatus(`Encoder ${dirName} → ${value}`, 'ok')
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') close()
+    if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') apply()
+  }
+
+  const close = wireClose(overlay, onKey)
+  overlay.querySelector('#ed-cancel').addEventListener('click', close)
+  overlay.querySelector('#ed-apply').addEventListener('click', apply)
+  field.focus()
+}
+
+/* ------------------------------------------------------------------ help */
+
+function openHelp() {
+  const overlay = makeOverlay(`
+    <div class="dialog dialog-help" role="dialog" aria-modal="true">
+      <div class="dlg-head">
+        <h3>How to use</h3>
+        <span class="dlg-sub">offline Lily58 editor</span>
+      </div>
+      <div class="help-grid">
+        <div><b>Edit a key</b><p>Click any keycap to choose what it does. Every layer is shown at once; hovering a key highlights the same key on the other layers.</p></div>
+        <div><b>Encoder</b><p>Use the row under each layer to set the clockwise and counter-clockwise actions.</p></div>
+        <div><b>Settings</b><p>Toggle common ZMK options or edit the raw <code>.conf</code> directly.</p></div>
+        <div><b>Layout</b><p>Edit the ZMK Studio physical layout JSON.</p></div>
+        <div><b>Save</b><p>One Save writes all three files. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo keymap edits.</p></div>
+        <div><b>Build</b><p><code>./scripts/build-firmware.sh</code> builds the UF2s in Docker — fully offline after the first run.</p></div>
+      </div>
+      <div class="row"><button id="help-close" class="primary" type="button">Got it</button></div>
+    </div>`)
+
+  function onKey(e) {
+    if (e.key === 'Escape') close()
+  }
+  const close = wireClose(overlay, onKey)
+  overlay.querySelector('#help-close').addEventListener('click', close)
+}
+
 /* ------------------------------------------------------------------ settings */
 
-function setConfOption(name, on) {
+function setConfToggle(opt, on) {
+  pushHistory()
   let t = state.conf.text
-  const onRe = new RegExp(`^\\s*${name}=y\\s*$`, 'm')
-  const offRe = new RegExp(`^[#\\s]*${name}=y\\s*$`, 'm')
-  if (on) {
-    t = offRe.test(t) ? t.replace(offRe, `${name}=y`) : t.trimEnd() + `\n${name}=y\n`
-  } else {
-    t = t.replace(onRe, `# ${name}=y`)
+  const names = [opt.name, ...(opt.also || [])]
+  for (const name of names) {
+    const onRe = new RegExp(`^[ \\t]*${name}=y[ \\t]*$`, 'm')
+    const offRe = new RegExp(`^[# \\t]*${name}=y[ \\t]*$`, 'm')
+    if (on) {
+      t = offRe.test(t) ? t.replace(offRe, `${name}=y`) : t.trimEnd() + `\n${name}=y\n`
+    } else {
+      t = t.replace(onRe, `# ${name}=y`)
+    }
   }
   state.conf.text = t
-  markDirty()
   renderConf()
+  updateDirty()
+}
+
+function setConfNumber(name, value) {
+  pushHistory()
+  let t = state.conf.text
+  if (value === '' || value == null) {
+    t = t.replace(new RegExp(`^[# \\t]*${name}=.*\\n?`, 'm'), '')
+  } else {
+    const line = `${name}=${value}`
+    const lineRe = new RegExp(`^[# \\t]*${name}=.*$`, 'm')
+    t = lineRe.test(t) ? t.replace(lineRe, line) : t.trimEnd() + `\n${line}\n`
+  }
+  state.conf.text = t
+  renderConf()
+  updateDirty()
 }
 
 /* ------------------------------------------------------------------ save */
@@ -674,7 +1129,11 @@ async function save() {
   }
   state.keymap.text = keymapText
   state.keymap.layers = parseKeymap(keymapText)
-  clearDirty()
+  state.conf.saved = state.conf.text
+  state.layout.saved = state.layout.text
+  history = []
+  future = []
+  updateDirty()
   setStatus('Saved ✓', 'ok')
 }
 
@@ -701,24 +1160,38 @@ els.reload.addEventListener('click', () => {
   if (state.dirty && !confirm('Discard unsaved changes and reload from disk?')) return
   load()
 })
+els.help.addEventListener('click', openHelp)
 
+let rawSession = false
+els.confRaw.addEventListener('focus', () => { rawSession = false })
 els.confRaw.addEventListener('input', () => {
+  if (!rawSession) {
+    pushHistory()
+    rawSession = true
+  }
   state.conf.text = els.confRaw.value
-  els.optDisplay.checked = /^\s*CONFIG_ZMK_DISPLAY=y\s*$/m.test(els.confRaw.value)
-  els.optEncoder.checked = /^\s*CONFIG_EC11=y\s*$/m.test(els.confRaw.value)
-  markDirty()
+  syncSettingsControls()
+  updateDirty()
 })
 
+els.layoutRaw.addEventListener('focus', () => { rawSession = false })
 els.layoutRaw.addEventListener('input', () => {
+  if (!rawSession) {
+    pushHistory()
+    rawSession = true
+  }
   state.layout.text = els.layoutRaw.value
-  markDirty()
+  updateDirty()
 })
 
-els.optDisplay.addEventListener('change', () => setConfOption('CONFIG_ZMK_DISPLAY', els.optDisplay.checked))
-els.optEncoder.addEventListener('change', () => {
-  const on = els.optEncoder.checked
-  setConfOption('CONFIG_EC11', on)
-  setConfOption('CONFIG_EC11_TRIGGER_GLOBAL_THREAD', on)
+document.addEventListener('keydown', e => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
+  if (document.querySelector('.overlay')) return
+  const tag = document.activeElement?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return
+  e.preventDefault()
+  if (e.shiftKey) redo()
+  else undo()
 })
 
 window.addEventListener('beforeunload', e => {

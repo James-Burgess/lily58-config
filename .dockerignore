@@ -1,0 +1,12 @@
+.git
+.gitignore
+.build
+build
+assets
+editor
+node_modules
+.DS_Store
+**/.DS_Store
+**/*.pyc
+**/__pycache__
+*.md

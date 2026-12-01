@@ -29,8 +29,12 @@
 
       <div class="content">
         <header>
-          <h1 id="view-title">Keymap</h1>
+          <div class="head-left">
+            <h1 id="view-title">Keymap</h1>
+            <span id="dirty-dot" class="dirty-dot" hidden title="Unsaved changes"></span>
+          </div>
           <div class="actions">
+            <button id="help" class="icon-btn" type="button" data-tip="How to use this editor">?</button>
             <button id="reload" type="button" title="Discard changes and reload from disk">Reload</button>
             <button id="save" class="primary" type="button" disabled>Save</button>
           </div>
@@ -38,23 +42,21 @@
 
         <main>
           <section id="view-keymap" class="view">
+            <div class="legend">
+              <span class="legend-item" data-tip="A normal key press"><i class="sw sw-key"></i>Key</span>
+              <span class="legend-item" data-tip="Modifier keys (shift, ctrl, alt, gui)"><i class="sw sw-mod"></i>Modifier</span>
+              <span class="legend-item" data-tip="Arrows, home/end, page up/down"><i class="sw sw-nav"></i>Navigation</span>
+              <span class="legend-item" data-tip="Momentary or layer-tap keys"><i class="sw sw-layer"></i>Layer</span>
+              <span class="legend-item" data-tip="Bluetooth profile keys"><i class="sw sw-bt"></i>Bluetooth</span>
+              <span class="legend-item" data-tip="External power / battery cutoff"><i class="sw sw-power"></i>Power</span>
+              <span class="legend-item" data-tip="Transparent, no-op, reset or bootloader"><i class="sw sw-trans"></i>System</span>
+            </div>
             <div id="keymap"></div>
           </section>
 
           <section id="view-conf" class="view" hidden>
             <div class="panel">
-              <div class="settings-toggles">
-                <label class="setting">
-                  <span class="setting-name">OLED display</span>
-                  <span class="setting-desc">CONFIG_ZMK_DISPLAY</span>
-                  <input type="checkbox" id="opt-display" />
-                </label>
-                <label class="setting">
-                  <span class="setting-name">Encoder</span>
-                  <span class="setting-desc">CONFIG_EC11</span>
-                  <input type="checkbox" id="opt-encoder" />
-                </label>
-              </div>
+              <div id="settings-list" class="settings-list"></div>
               <h3 class="raw-heading">Raw <code>config/lily58.conf</code></h3>
               <textarea id="conf-raw" class="raw" spellcheck="false"></textarea>
             </div>

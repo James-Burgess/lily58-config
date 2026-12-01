@@ -213,7 +213,7 @@ main {
 
 /* ---------------------------------------------------------------- layers */
 
-.layer {
+.layer-block {
   margin-bottom: 30px;
 }
 
@@ -776,4 +776,340 @@ code {
 .param-input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- header extras */
+
+.head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dirty-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------- legend */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--key-edge);
+  display: inline-block;
+}
+
+.sw-key { background: linear-gradient(180deg, #232b34, #1a2027); }
+.sw-mod { background: linear-gradient(180deg, #223047, #19232f); border-color: #3b5675; }
+.sw-nav { background: linear-gradient(180deg, #2c2439, #201a2b); border-color: #4d3f68; }
+.sw-layer { background: linear-gradient(180deg, #3a2c1d, #2a2017); border-color: #6a5330; }
+.sw-bt { background: linear-gradient(180deg, #1d3428, #16281f); border-color: #35704f; }
+.sw-power { background: linear-gradient(180deg, #3a3418, #2b2713); border-color: #6b612a; }
+.sw-trans { background: linear-gradient(180deg, #1d2227, #171c20); border-color: #2c333b; }
+
+/* cross-layer highlight */
+.key.hl {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(108, 178, 255, 0.35), var(--shadow);
+  z-index: 3;
+}
+
+/* ---------------------------------------------------------------- encoder */
+
+.encoder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.encoder-icon {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.encoder-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.encoder-empty {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.enc-beh {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.enc-key {
+  position: relative;
+  width: 64px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--key-edge);
+  background: var(--key-bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+}
+
+.enc-key:hover {
+  border-color: var(--accent);
+  filter: brightness(1.14);
+}
+
+.enc-dir {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 9px;
+  color: var(--faint);
+  font-weight: 600;
+}
+
+.enc-key .key-main {
+  font-size: 12px;
+  padding-top: 4px;
+}
+
+.enc-key .key-shift {
+  top: 4px;
+  left: 6px;
+  font-size: 9px;
+}
+
+/* ---------------------------------------------------------------- settings */
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+}
+
+.setting-number input {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 130px;
+  height: 32px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.setting-number input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- chips */
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chip-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--faint);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.shift-hint {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* ---------------------------------------------------------------- dialog extras */
+
+.dialog-edit,
+.dialog-help {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.dlg-error {
+  color: var(--error);
+  font-size: 12px;
+  background: rgba(251, 113, 133, 0.1);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.kf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dialog-help {
+  max-width: 620px;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.help-grid b {
+  font-size: 13px;
+}
+
+.help-grid p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-2);
+}
+
+/* ---------------------------------------------------------------- responsive */
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    overflow-x: auto;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .sidebar-foot {
+    display: none;
+  }
+
+  main {
+    padding: 18px 14px 80px;
+  }
+
+  header {
+    padding: 12px 14px;
+  }
+
+  .status {
+    left: 14px;
+    right: 14px;
+  }
+
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
 }

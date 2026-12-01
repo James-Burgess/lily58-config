@@ -13,34 +13,45 @@ Then open **http://127.0.0.1:8787**.
 
 ## Views
 
-- **Keymap** — all layers at once, drawn with the real staggered Lily58 shape
+- **Keymap** — every layer at once, drawn with the real staggered Lily58 shape
   (positions from `assets/keymap.svg`). Click a key to edit its binding; keycaps
-  show the shifted symbol for `&kp` keys. Color-coded by behavior (modifier,
-  layer, Bluetooth, power, navigation, transparent).
-- **Settings** — `config/lily58.conf`, with toggles for the OLED display and
-  encoder plus a raw editor for any other Kconfig.
+  show the shifted symbol for `&kp` keys. Color-coded by behavior, with a legend.
+  Hovering a key highlights the same physical key on every layer.
+- **Encoder** — the row under each layer edits `sensor-bindings`: behavior plus
+  the clockwise / counter-clockwise keycodes.
+- **Settings** — `config/lily58.conf`, with toggles for the OLED display, encoder,
+  sleep, pointing, HID indicators and Bluetooth TX power, numeric idle/sleep
+  timeouts, plus a raw editor for any other Kconfig.
 - **Layout** — `config/lily58.json`, raw.
 
-A single **Save** writes all three files.
+A single **Save** writes all three files. `Ctrl`/`Cmd` + `Z` and
+`Ctrl`/`Cmd` + `Shift` + `Z` undo and redo. The `?` button opens a quick guide.
+
+## Key editing
+
+The key dialog has a live keycap preview, a visual behavior picker (with a
+one-line description for each behavior), structured parameters per behavior, and
+a searchable keycode field with categorized quick-pick chips. Hover any control
+for a plain-English tooltip.
 
 ## What it touches
 
-Only the `bindings = <...>;` region of each layer block in the keymap. Includes,
-comments, `sensor-bindings` and the rest of the devicetree are preserved
-byte-for-byte.
+Only the `bindings = <...>;` and `sensor-bindings = <...>;` regions of each layer
+block in the keymap. Includes, comments and the rest of the devicetree are
+preserved byte-for-byte.
 
 ## How it works
 
 | File | Role |
 |---|---|
 | `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for `config/lily58.{keymap,conf,json}`. Binds to loopback only. |
-| `public/keymap.mjs` | Pure parse/serialize of the ZMK keymap (no DOM). |
-| `public/app.js` | Board geometry, legends, rendering, editing, settings. |
+| `public/keymap.mjs` | Pure parse/serialize of the ZMK keymap (bindings + sensor-bindings, no DOM). |
+| `public/app.js` | Board geometry, legends, rendering, editing, encoder, settings. |
 | `public/index.html`, `public/style.css` | The UI. |
 
 ## Notes
 
 - `PORT` env var overrides the default `8787`; `HOST` overrides `127.0.0.1`.
 - After saving, review `git diff config/` before committing.
-- The editor does not cover `sensor-bindings` (encoder) or `behaviors.dtsi`
-  (macros/combos) — edit those in the raw keymap via git if needed.
+- The editor does not cover `behaviors.dtsi` (macros/combos) — edit those in the
+  raw keymap via git if needed.
