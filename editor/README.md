@@ -29,10 +29,12 @@ A single **Save** writes all three files. `Ctrl`/`Cmd` + `Z` and
 
 ## Key editing
 
-The key dialog has a live keycap preview, a visual behavior picker (with a
-one-line description for each behavior), structured parameters per behavior, and
-a searchable keycode field with categorized quick-pick chips. Hover any control
-for a plain-English tooltip.
+The key dialog is a large, two-part view: a live keycap preview, a visual
+behavior picker (pills with a one-line description each), and structured
+parameters per behavior. For key press and layer-tap, a searchable keycap grid
+shows every key with its **Shift symbol in the corner** (e.g. `1` → `!`,
+`;` → `:`), so you can see what Shift produces before choosing. Hover any
+control for a plain-English tooltip.
 
 ## What it touches
 
@@ -46,7 +48,10 @@ preserved byte-for-byte.
 |---|---|
 | `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for `config/lily58.{keymap,conf,json}`. Binds to loopback only. |
 | `public/keymap.mjs` | Pure parse/serialize of the ZMK keymap (bindings + sensor-bindings, no DOM). |
-| `public/app.js` | Board geometry, legends, rendering, editing, encoder, settings. |
+| `public/keys.mjs` | Key metadata & pure helpers: labels, the Shift map, keycode groups, behaviors, `labelFor`/`kind`. |
+| `public/ui.mjs` | `h()` hyperscript helper + reusable components (tooltips, overlays, the keycode keycap picker). |
+| `public/editors.mjs` | The key / encoder / help dialogs, built from `ui.mjs` components. |
+| `public/app.js` | App shell: board geometry, state, rendering, settings, save, undo. |
 | `public/index.html`, `public/style.css` | The UI. |
 
 ## Notes
