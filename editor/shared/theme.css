@@ -1,0 +1,1043 @@
+/* theme.css — Catppuccin Mocha · zen · TUI.
+   Loaded last on every editor page; overrides the per-editor stylesheets.
+   Rules: one monospace face, flat surfaces (no gradients, no shadows),
+   tiny radii, colour only where it carries meaning, and no eyebrows
+   (no tiny uppercase tracked labels above sections). */
+
+:root {
+  /* Catppuccin Mocha */
+  --rosewater: #f5e0dc;
+  --flamingo: #f2cdcd;
+  --pink: #f5c2e7;
+  --mauve: #cba6f7;
+  --red: #f38ba8;
+  --maroon: #eba0ac;
+  --peach: #fab387;
+  --yellow: #f9e2af;
+  --green: #a6e3a1;
+  --teal: #94e2d5;
+  --sky: #89dceb;
+  --sapphire: #74c7ec;
+  --blue: #89b4fa;
+  --lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --subtext1: #bac2de;
+  --subtext0: #a6adc8;
+  --overlay2: #9399b2;
+  --overlay1: #7f849c;
+  --overlay0: #6c7086;
+  --surface2: #585b70;
+  --surface1: #45475a;
+  --surface0: #313244;
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+
+  /* map the editors' existing tokens onto Mocha */
+  --bg: var(--base);
+  --bg-2: var(--mantle);
+  --panel: var(--mantle);
+  --panel-2: var(--surface0);
+  --border: var(--surface0);
+  --border-2: var(--surface1);
+  --text: var(--ctp-text);
+  --muted: var(--subtext0);
+  --faint: var(--overlay0);
+  --accent: var(--mauve);
+  --accent-2: var(--mauve);
+  --ok: var(--green);
+  --warn: var(--yellow);
+  --error: var(--red);
+  --key-bg: var(--surface0);
+  --key-edge: var(--surface1);
+  --key-text: var(--ctp-text);
+  --shadow: none;
+
+  --mono: 'JetBrains Mono', 'Berkeley Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 4px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--mauve) 35%, transparent);
+}
+
+html,
+body {
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  font-variant-ligatures: none;
+}
+
+button,
+input,
+select,
+textarea,
+code,
+kbd {
+  font-family: var(--mono);
+}
+
+:focus-visible {
+  outline: 1px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+/* quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface1) transparent;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.app {
+  grid-template-columns: 188px 1fr auto;
+}
+
+.sidebar {
+  background: var(--mantle);
+  border-right: none;
+  padding: 22px 14px;
+  gap: 28px;
+}
+
+.brand {
+  padding: 0 8px;
+  gap: 8px;
+}
+
+.brand-mark {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--mauve);
+  font-size: 13px;
+  border-radius: 0;
+  font-size: 0;
+}
+
+.brand-mark::before {
+  content: '❯';
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--text);
+}
+
+nav {
+  gap: 2px;
+}
+
+.nav-item {
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  color: var(--overlay1);
+  gap: 0;
+  text-transform: lowercase;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.nav-icon {
+  display: none;
+}
+
+.nav-item::before {
+  content: ' ';
+  width: 2ch;
+  color: var(--mauve);
+  flex: none;
+}
+
+.nav-item:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--surface0);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.nav-item.active::before {
+  content: '▍';
+}
+
+.sidebar-foot {
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------------------- header */
+
+header {
+  background: var(--base);
+  backdrop-filter: none;
+  border-bottom: none;
+  padding: 18px 28px 8px;
+}
+
+h1 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--subtext1);
+}
+
+h1::before {
+  content: '~/';
+  color: var(--overlay0);
+  font-weight: 400;
+}
+
+.actions {
+  gap: 6px;
+}
+
+.dirty-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--yellow);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+button {
+  background: transparent;
+  color: var(--subtext1);
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  padding: 4px 12px;
+  text-transform: lowercase;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface0);
+  border-color: var(--surface2);
+  color: var(--text);
+}
+
+button:active:not(:disabled) {
+  transform: none;
+}
+
+button:disabled {
+  opacity: 0.35;
+}
+
+button.primary {
+  background: var(--mauve);
+  border-color: var(--mauve);
+  color: var(--crust);
+  font-weight: 700;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--lavender);
+  border-color: var(--lavender);
+  color: var(--crust);
+  filter: none;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------- main */
+
+main {
+  padding: 18px 28px 90px;
+}
+
+.view {
+  animation: fade 0.14s ease;
+}
+
+.legend {
+  gap: 16px;
+  margin-bottom: 26px;
+  color: var(--overlay1);
+  font-size: 11px;
+}
+
+.legend-item {
+  text-transform: lowercase;
+}
+
+/* ---------------------------------------------------------------- layers */
+
+.layer-block {
+  margin-bottom: 40px;
+}
+
+.layer-head {
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+.layer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--mauve);
+}
+
+.layer-name {
+  font-size: 13px;
+  text-transform: lowercase;
+  color: var(--subtext1);
+}
+
+.layer-count {
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+.layer-remove {
+  border-radius: var(--radius);
+}
+
+.layer-remove:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.layer-add {
+  border: 1px dashed var(--surface1);
+  border-radius: var(--radius);
+  color: var(--overlay1);
+  padding: 10px;
+  font-weight: 400;
+}
+
+.layer-add:hover {
+  color: var(--mauve);
+  border-color: var(--mauve);
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- keys
+   Each behaviour class sets --c; surface and border are derived from it. */
+
+.key,
+.preview-cap,
+.keycap,
+.enc-key,
+.sw {
+  --c: var(--overlay1);
+}
+
+.key.mod, .preview-cap.mod, .sw-mod { --c: var(--blue); }
+.key.nav, .preview-cap.nav, .sw-nav { --c: var(--mauve); }
+.key.layer, .preview-cap.layer, .sw-layer { --c: var(--peach); }
+.key.bt, .preview-cap.bt, .sw-bt { --c: var(--teal); }
+.key.power, .preview-cap.power, .sw-power { --c: var(--yellow); }
+.key.holdtap, .preview-cap.holdtap, .sw-holdtap { --c: var(--pink); }
+.key.word, .preview-cap.word, .sw-word { --c: var(--sky); }
+.key.light, .preview-cap.light, .sw-light { --c: var(--maroon); }
+.key.mouse, .preview-cap.mouse, .sw-mouse { --c: var(--green); }
+.key.trans, .key.none, .key.sys,
+.preview-cap.trans, .preview-cap.none, .preview-cap.sys,
+.sw-trans { --c: var(--surface2); }
+
+.key,
+.preview-cap,
+.enc-key,
+.keycap {
+  background: var(--surface0);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  box-shadow: none;
+  color: var(--text);
+  transition: border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
+}
+
+.key.mod, .key.nav, .key.layer, .key.bt, .key.power, .key.holdtap,
+.key.word, .key.light, .key.mouse,
+.preview-cap.mod, .preview-cap.nav, .preview-cap.layer, .preview-cap.bt,
+.preview-cap.power, .preview-cap.holdtap, .preview-cap.word,
+.preview-cap.light, .preview-cap.mouse {
+  background: color-mix(in srgb, var(--c) 9%, var(--mantle));
+  border-color: color-mix(in srgb, var(--c) 30%, var(--base));
+  color: var(--c);
+}
+
+.key.trans, .key.none, .key.sys,
+.preview-cap.trans, .preview-cap.none, .preview-cap.sys {
+  background: var(--mantle);
+  border-color: var(--surface0);
+  color: var(--overlay0);
+}
+
+.key:hover,
+.keycap:hover,
+.enc-key:hover {
+  border-color: var(--mauve);
+  filter: none;
+  transform: none;
+  background: color-mix(in srgb, var(--mauve) 8%, var(--surface0));
+}
+
+.key.mod:hover, .key.nav:hover, .key.layer:hover, .key.bt:hover, .key.power:hover,
+.key.holdtap:hover, .key.word:hover, .key.light:hover, .key.mouse:hover {
+  background: color-mix(in srgb, var(--c) 16%, var(--mantle));
+  border-color: var(--c);
+}
+
+.key.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.key.editing,
+.keycap.selected {
+  border-color: var(--mauve);
+  box-shadow: 0 0 0 1px var(--mauve);
+  background: color-mix(in srgb, var(--mauve) 14%, var(--base));
+  color: var(--text);
+}
+
+.key-main {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.key.small .key-main {
+  font-size: 10px;
+}
+
+.key-shift,
+.keycap-shift,
+.enc-dir {
+  color: var(--overlay1);
+  font-weight: 400;
+}
+
+.sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 40%, var(--base));
+  border: none;
+}
+
+.sw-key {
+  background: var(--surface1);
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  max-width: 680px;
+}
+
+.setting {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+}
+
+.setting:hover {
+  background: var(--surface0);
+}
+
+.setting input {
+  accent-color: var(--mauve);
+}
+
+.setting-name {
+  font-weight: 500;
+}
+
+.setting-desc {
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+.raw-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--subtext1);
+  margin-top: 28px;
+}
+
+.hint,
+.hint-text {
+  color: var(--overlay1);
+}
+
+code {
+  color: var(--peach);
+  font-size: 1em;
+}
+
+kbd {
+  background: var(--surface0);
+  border: 1px solid var(--surface1);
+  border-radius: 3px;
+  color: var(--subtext1);
+}
+
+.raw,
+.field select,
+.field input,
+.param-input,
+.enc-beh,
+.setting-number input,
+.fw-test-input,
+.search {
+  background: var(--mantle);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.raw {
+  padding: 14px 16px;
+  line-height: 1.6;
+}
+
+.raw:focus,
+.field select:focus,
+.field input:focus,
+.param-input:focus,
+.setting-number input:focus,
+.fw-test-input:focus {
+  outline: none;
+  border-color: var(--mauve);
+}
+
+/* ---------------------------------------------------------------- status */
+
+.status {
+  left: 212px;
+  right: 28px;
+  bottom: 16px;
+  background: var(--crust);
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  color: var(--subtext0);
+  font-size: 12px;
+  padding: 7px 12px;
+}
+
+.status.ok {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.status.error {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ---------------------------------------------------------------- dialogs & tooltips */
+
+.overlay {
+  background: rgba(17, 17, 27, 0.8);
+  backdrop-filter: none;
+}
+
+.dialog {
+  background: var(--mantle);
+  border: 1px solid var(--surface1);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.dialog h3,
+.dlg-head h3 {
+  text-transform: lowercase;
+}
+
+.dlg-sub,
+.dlg-label,
+.field span {
+  color: var(--overlay1);
+}
+
+.dlg-hint {
+  background: transparent;
+  border-color: var(--surface1);
+  color: var(--overlay1);
+}
+
+.dlg-error {
+  background: transparent;
+  border-color: var(--red);
+  border-radius: var(--radius);
+}
+
+.help-grid p {
+  color: var(--overlay1);
+}
+
+.tip {
+  background: var(--crust);
+  color: var(--subtext1);
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------------------- inspector */
+
+.inspector {
+  background: var(--mantle);
+  border-left: none;
+  padding: 24px 28px 32px;
+  gap: 20px;
+}
+
+.insp-title h3 {
+  font-size: 13px;
+  text-transform: lowercase;
+  color: var(--subtext1);
+}
+
+.insp-sub {
+  color: var(--overlay0);
+}
+
+.insp-close {
+  border: none;
+  padding: 0;
+}
+
+.insp-close:hover {
+  background: transparent;
+  color: var(--red);
+}
+
+.insp-preview,
+.preview,
+.encoder,
+.keycaps {
+  background: var(--base);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+}
+
+.preview-cap .key-main {
+  font-weight: 500;
+}
+
+.preview-beh {
+  color: var(--text);
+}
+
+.preview-raw {
+  color: var(--overlay0);
+}
+
+/* "params" and similar headings: plain lowercase text, no eyebrow styling */
+.params-head,
+.beh-group-label,
+.keycap-label,
+.encoder-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--subtext0);
+}
+
+.encoder-icon {
+  color: var(--mauve);
+}
+
+.param-tip {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--surface1);
+  border-radius: 0;
+  color: var(--overlay1);
+  padding: 2px 0 2px 12px;
+}
+
+.param-none,
+.keycap-hint,
+.keycap-empty {
+  color: var(--overlay0);
+}
+
+.insp-foot {
+  border-top: 1px solid var(--surface0);
+}
+
+.shift-hint {
+  color: var(--peach);
+}
+
+.shift-toggle {
+  color: var(--overlay1);
+}
+
+.shift-toggle input {
+  accent-color: var(--mauve);
+}
+
+.keycap-code {
+  color: var(--overlay0);
+}
+
+/* behaviour cards & pills — hide the emoji icons; the TUI is text-first */
+
+.beh-card-icon,
+.beh-pill-icon {
+  display: none;
+}
+
+.beh-card,
+.beh-pill {
+  background: transparent;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.beh-pill {
+  padding: 4px 10px;
+}
+
+.beh-card:hover,
+.beh-pill:hover {
+  background: var(--surface0);
+  border-color: var(--surface1);
+}
+
+.beh-card.selected,
+.beh-pill.selected {
+  background: color-mix(in srgb, var(--mauve) 12%, var(--base));
+  border-color: var(--mauve);
+  box-shadow: none;
+}
+
+.beh-card-name,
+.beh-pill-name {
+  font-weight: 700;
+}
+
+.beh-card-desc {
+  color: var(--overlay1);
+}
+
+/* ---------------------------------------------------------------- firmware panel */
+
+.fw-card {
+  background: transparent;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+}
+
+.fw-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fw-badge {
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 7px;
+}
+
+.fw-badge.ok { background: transparent; border-color: var(--green); }
+.fw-badge.warn { background: transparent; border-color: var(--yellow); }
+.fw-badge.off { background: transparent; border-color: var(--surface1); }
+
+.fw-btn {
+  background: transparent;
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  font-weight: 500;
+  padding: 4px 12px;
+  text-transform: lowercase;
+  color: var(--subtext1);
+}
+
+.fw-btn:hover:not(:disabled) {
+  background: var(--surface0);
+  border-color: var(--surface2);
+}
+
+.fw-btn.primary,
+.fw-btn.primary:hover:not(:disabled) {
+  background: var(--mauve);
+  border-color: var(--mauve);
+  color: var(--crust);
+  font-weight: 700;
+  filter: none;
+}
+
+.fw-btn.primary:hover:not(:disabled) {
+  background: var(--lavender);
+  border-color: var(--lavender);
+}
+
+.fw-btn.danger {
+  background: transparent;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.fw-notice {
+  background: transparent !important;
+  border-radius: var(--radius);
+}
+
+.fw-log {
+  background: var(--crust);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  color: var(--subtext0);
+}
+
+.fw-target {
+  background: transparent;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+}
+
+.fw-target[data-state='waiting'],
+.fw-target[data-state='detected'],
+.fw-target[data-state='working'] {
+  border-color: var(--mauve);
+  box-shadow: none;
+}
+
+.fw-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.fw-method {
+  border-radius: 2px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  font-weight: 400;
+}
+
+.fw-checks li::before {
+  border-radius: 2px;
+}
+
+.fw-modal {
+  width: min(820px, 100%);
+}
+
+/* ---------------------------------------------------------------- corne editor */
+
+.toolbar {
+  background: var(--base);
+  border-bottom: none;
+  padding: 14px 28px;
+  gap: 8px;
+}
+
+.toolbar h1 {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.toolbar h1 span {
+  color: var(--overlay1);
+}
+
+.toolbar button {
+  background: transparent;
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  color: var(--subtext1);
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.toolbar button:hover {
+  background: var(--surface0);
+}
+
+.toolbar button.primary {
+  background: var(--mauve);
+  border-color: var(--mauve);
+  color: var(--crust);
+}
+
+.toolbar button.primary.dirty {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+#tabs {
+  margin-left: 12px;
+}
+
+#tabs .tab {
+  border: none;
+  border-radius: var(--radius);
+  color: var(--overlay1);
+  padding: 4px 10px;
+  text-transform: lowercase;
+}
+
+#tabs .tab:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+#tabs .tab.active {
+  background: var(--surface0);
+  color: var(--text);
+}
+
+.status {
+  /* corne toolbar status is inline, not a toast */
+}
+
+.toolbar .status {
+  position: static;
+  background: none;
+  border: none;
+  color: var(--overlay1);
+  padding: 0;
+}
+
+/* corne keys: dark caps instead of light */
+.key .cap {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.key .sub {
+  color: var(--overlay1);
+}
+
+.key.k-special { --c: var(--sky); }
+.key.k-mod { --c: var(--blue); }
+.key.k-layer { --c: var(--mauve); }
+.key.k-rgb { --c: var(--green); }
+.key.k-boot { --c: var(--red); }
+
+.key.k-special,
+.key.k-mod,
+.key.k-layer,
+.key.k-rgb,
+.key.k-boot {
+  background: color-mix(in srgb, var(--c) 9%, var(--mantle));
+  border-color: color-mix(in srgb, var(--c) 30%, var(--base));
+  color: var(--c);
+}
+
+.key.k-trns {
+  background: var(--mantle);
+  border-color: var(--surface0);
+  color: var(--surface2);
+}
+
+.key.k-no {
+  background: var(--mantle);
+  border-color: var(--surface0);
+  color: var(--surface1);
+}
+
+#modal,
+#firmware-modal {
+  background: rgba(17, 17, 27, 0.8);
+}
+
+.modal-card {
+  background: var(--mantle);
+  border: 1px solid var(--surface1);
+  border-radius: 6px;
+}
+
+.dlg-head .muted,
+.muted {
+  color: var(--overlay1);
+}
+
+.dlg-head .x {
+  border: none;
+  padding: 0 4px;
+}
+
+.section {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--subtext0);
+}
+
+.group-label {
+  color: var(--overlay1);
+}
+
+.layer-sel,
+.layer-btns .lf {
+  background: transparent;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.layer-btns .lf:hover {
+  background: var(--surface0);
+  border-color: var(--mauve);
+}
+
+.layer-btns .lf-desc {
+  color: var(--overlay1);
+}
+
+.cand {
+  background: var(--surface0);
+  color: var(--text);
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
+.cand:hover {
+  transform: none;
+  border-color: var(--mauve);
+}
+
+.cand .sub {
+  color: var(--overlay1);
+}
+
+.raw-row .apply {
+  background: var(--mauve);
+  color: var(--crust);
+  border-radius: var(--radius);
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -26,6 +26,8 @@ No network, no GitHub, no build step for the UI.
 python3 -m keys            # http://127.0.0.1:8787
 ```
 
+![The keymap editor](docs/editor.png)
+
 The editor saves straight into `config/`. Its **Firmware** view builds the
 selected config and guides the flash one half at a time, waiting for each board
 to show up and confirming it came back.
