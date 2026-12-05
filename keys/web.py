@@ -59,6 +59,16 @@ def landing() -> FileResponse:
     return FileResponse(LANDING, headers={"Cache-Control": "no-store"})
 
 
+@app.get("/favicon.png", include_in_schema=False)
+def favicon() -> FileResponse:
+    return FileResponse(repo.EDITOR_ROOT / "favicon.png", media_type="image/png")
+
+
+@app.get("/logo.webp", include_in_schema=False)
+def logo() -> FileResponse:
+    return FileResponse(repo.EDITOR_ROOT / "logo.webp", media_type="image/webp")
+
+
 # ---- guard: only pages served from this origin may change anything -----------
 
 @app.middleware("http")

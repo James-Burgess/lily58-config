@@ -148,3 +148,26 @@ export const CANDIDATES = [
   ..._rgb,
   ..._boot,
 ]
+
+/**
+ * How the shared board renders a key: the CSS kind class (same palette as the
+ * Lily58 editor), the big legend and the small corner legend.
+ * @returns {{kind:string, main:string, shift:string|null}}
+ */
+export function view(id) {
+  const i = info(id)
+  let kind = 'key'
+  let shift = null
+  switch (i.kind) {
+    case 'trns': kind = 'trans'; break
+    case 'no':
+    case 'boot': kind = 'sys'; break
+    case 'layer': kind = 'layer'; shift = i.sub; break
+    case 'rgb': kind = 'light'; break
+    case 'char': shift = i.sub; break
+    default:
+      if (/^KC_[LR](CTL|SFT|ALT|GUI)$/.test(id)) kind = 'mod'
+      else if (/^KC_(UP|DOWN|LEFT|RGHT|HOME|END|PGUP|PGDN)$/.test(id)) kind = 'nav'
+  }
+  return { kind, main: i.label, shift }
+}

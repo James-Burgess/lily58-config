@@ -4,6 +4,7 @@
 // Built from the primitives in ui.mjs and the metadata in keys.mjs.
 
 import { h, makeOverlay, wireClose, dlgLabel, selectInput, keycodePicker, modifierSelect } from './ui.mjs'
+import { openHelp as sharedHelp } from '/shared/ui.mjs'
 import { BEHAVIORS, BEHAVIOR_GROUPS, behaviorsIn, labelFor, kind, layerLabel, BT_OPTIONS, POWER_OPTIONS, OUT_OPTIONS, RGB_OPTIONS, BL_OPTIONS } from './keys.mjs'
 import { rawFor } from './keymap.mjs'
 
@@ -364,29 +365,16 @@ const footer = errorEl =>
 
 /* ------------------------------------------------------------------ help */
 
-function helpCard(title, body) {
-  return h('div', {}, h('b', { text: title }), h('p', { html: body }))
-}
-
 export function openHelp() {
-  const dialog = h('div', { class: 'dialog dialog-help', role: 'dialog', 'aria-modal': 'true' },
-    h('div', { class: 'dlg-head' },
-      h('h3', { text: 'How to use' }),
-      h('span', { class: 'dlg-sub', text: 'offline Lily58 editor' })),
-    h('div', { class: 'help-grid' },
-      helpCard('Edit a key', 'Click any keycap. The inspector opens on the right with every ZMK behavior and keycode, each explained.'),
-      helpCard('Plain numbers', 'Pick a number from the Numbers group to type it directly. The small corner symbol is only what Shift would produce — it is not part of the binding.'),
-      helpCard('Shift view', 'In the picker, each keycap shows its Shift symbol in the corner — e.g. <code>1</code> → <code>!</code>, <code>;</code> → <code>:</code>. Toggle it off with “Show Shift legend”.'),
-      helpCard('Behaviors', 'Beyond &kp, you get hold-tap (<code>&lt</code>, <code>&mt</code>), layers (<code>&mo</code>, <code>&to</code>, <code>&tog</code>, <code>&sl</code>), one-shot <code>&sk</code>, Caps Word, key repeat, Bluetooth, RGB, mouse, and more.'),
-      helpCard('Encoder', 'Use the row under each layer to set the clockwise and counter-clockwise actions.'),
-      helpCard('Settings', 'Toggle common ZMK options or edit the raw <code>.conf</code> directly.'),
-      helpCard('Firmware', 'The <b>Firmware</b> view builds what you see and walks you through flashing it, one half at a time. It knows whether the firmware is older than your edits.'),
-      helpCard('Layers', 'Use <b>+ Add layer</b> to append a transparent layer and <b>✕</b> on a layer to remove it.'),
-      helpCard('Save & undo', 'One Save writes all three files. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo.')),
-    h('div', { class: 'row' },
-      h('button', { id: 'help-close', class: 'primary', type: 'button', text: 'Got it' })))
-
-  const overlay = makeOverlay(dialog)
-  const close = wireClose(overlay, e => { if (e.key === 'Escape') close() })
-  overlay.querySelector('#help-close').addEventListener('click', close)
+  sharedHelp('offline Lily58 editor', [
+    ['Edit a key', 'Click any keycap. The inspector opens on the right with every ZMK behavior and keycode, each explained.'],
+    ['Plain numbers', 'Pick a number from the Numbers group to type it directly. The small corner symbol is only what Shift would produce — it is not part of the binding.'],
+    ['Shift view', 'In the picker, each keycap shows its Shift symbol in the corner — e.g. <code>1</code> → <code>!</code>, <code>;</code> → <code>:</code>. Toggle it off with “Show Shift legend”.'],
+    ['Behaviors', 'Beyond &kp, you get hold-tap (<code>&lt</code>, <code>&mt</code>), layers (<code>&mo</code>, <code>&to</code>, <code>&tog</code>, <code>&sl</code>), one-shot <code>&sk</code>, Caps Word, key repeat, Bluetooth, RGB, mouse, and more.'],
+    ['Encoder', 'Use the row under each layer to set the clockwise and counter-clockwise actions.'],
+    ['Settings', 'Toggle common ZMK options or edit the raw <code>.conf</code> directly.'],
+    ['Firmware', 'The <b>Firmware</b> view builds what you see and walks you through flashing it, one half at a time. It knows whether the firmware is older than your edits.'],
+    ['Layers', 'Use <b>+ Add layer</b> to append a transparent layer and <b>✕</b> on a layer to remove it.'],
+    ['Save & undo', 'One Save writes all three files. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo.'],
+  ])
 }

@@ -33,3 +33,11 @@ export function positions() {
   for (const t of thumbs) keys.push(t)
   return keys
 }
+
+// Pixel rects ({x, y, w, h}) on the same 48px grid the Lily58 board uses, so
+// both editors render keycaps through /shared/shell.mjs identically.
+export const PITCH = 48
+export const KEY = 44
+export function pixelPositions() {
+  return positions().map((p) => ({ x: p.x * PITCH, y: p.y * PITCH, w: KEY, h: KEY }))
+}

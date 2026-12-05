@@ -4,90 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lily58</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/shared/editor.css" />
     <link rel="stylesheet" href="/shared/firmware.css" />
     <link rel="stylesheet" href="/shared/theme.css" />
   </head>
   <body>
-    <div class="app">
-      <aside class="sidebar">
-        <div class="brand">
-          <span class="brand-mark">⌨</span>
-          <span class="brand-name">Lily58</span>
-        </div>
-        <nav>
-          <button class="nav-item active" data-view="keymap">
-            <span class="nav-icon">⌨</span> Keymap
-          </button>
-          <button class="nav-item" data-view="conf">
-            <span class="nav-icon">⚙</span> Settings
-          </button>
-          <button class="nav-item" data-view="layout">
-            <span class="nav-icon">▦</span> Layout
-          </button>
-          <button class="nav-item" data-view="firmware">
-            <span class="nav-icon">⇩</span> Firmware
-          </button>
-        </nav>
-        <div class="sidebar-foot" id="sidebar-foot"></div>
-      </aside>
-
-      <div class="content">
-        <header>
-          <div class="head-left">
-            <h1 id="view-title">Keymap</h1>
-            <span id="dirty-dot" class="dirty-dot" hidden title="Unsaved changes"></span>
-          </div>
-          <div class="actions">
-            <button id="help" class="icon-btn" type="button" data-tip="How to use this editor">?</button>
-            <button id="reload" type="button" title="Discard changes and reload from disk">Reload</button>
-            <button id="save" class="primary" type="button" disabled>Save</button>
-          </div>
-        </header>
-
-        <main>
-          <section id="view-keymap" class="view">
-            <div class="legend">
-              <span class="legend-item" data-tip="A normal key press"><i class="sw sw-key"></i>Key</span>
-              <span class="legend-item" data-tip="Modifier keys (shift, ctrl, alt, gui)"><i class="sw sw-mod"></i>Modifier</span>
-              <span class="legend-item" data-tip="Arrows, home/end, page up/down"><i class="sw sw-nav"></i>Navigation</span>
-              <span class="legend-item" data-tip="Momentary or layer-tap keys"><i class="sw sw-layer"></i>Layer</span>
-              <span class="legend-item" data-tip="Mod-tap and one-shot modifiers"><i class="sw sw-holdtap"></i>Hold-tap</span>
-              <span class="legend-item" data-tip="Caps Word, key repeat, grave-escape"><i class="sw sw-word"></i>Built-ins</span>
-              <span class="legend-item" data-tip="Bluetooth profile keys"><i class="sw sw-bt"></i>Bluetooth</span>
-              <span class="legend-item" data-tip="External power / battery cutoff"><i class="sw sw-power"></i>Power</span>
-              <span class="legend-item" data-tip="RGB underglow / backlight"><i class="sw sw-light"></i>Lighting</span>
-              <span class="legend-item" data-tip="Mouse move, scroll, click"><i class="sw sw-mouse"></i>Mouse</span>
-              <span class="legend-item" data-tip="Transparent, no-op, reset or bootloader"><i class="sw sw-trans"></i>System</span>
-            </div>
-            <div id="keymap"></div>
-          </section>
-
-          <section id="view-conf" class="view" hidden>
-            <div class="panel">
-              <div id="settings-list" class="settings-list"></div>
-              <h2 class="raw-heading">Raw <code id="conf-raw-path">settings</code></h2>
-              <textarea id="conf-raw" class="raw" spellcheck="false"></textarea>
-            </div>
-          </section>
-
-          <section id="view-layout" class="view" hidden>
-            <div class="panel">
-              <p class="hint">Physical layout for ZMK Studio — <code id="layout-raw-path">layout</code>.</p>
-              <textarea id="layout-raw" class="raw" spellcheck="false"></textarea>
-            </div>
-          </section>
-
-          <section id="view-firmware" class="view" hidden></section>
-        </main>
-
-        <div id="status" class="status"></div>
-      </div>
-
-      <aside class="inspector" id="inspector" hidden></aside>
-    </div>
-
-    <datalist id="keycodes"></datalist>
+    <script type="module" src="/shared/configbar.mjs"></script>
     <script type="module" src="app.js"></script>
   </body>
 </html>

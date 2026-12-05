@@ -39,9 +39,11 @@ docker/                    ZMK toolchain image (one per ZMK board)
 
 editor/                    web clients (static, no build step)
   landing.html
-  shared/                  firmware panel used by both editors
-  public/                  Lily58 (ZMK) editor
-  corne/public/            Corne (QMK) editor
+  shared/                  everything both editors share: shell.mjs (sidebar,
+                           header, board, layers, undo, firmware view), ui.mjs,
+                           editor.css, theme.css, firmware panel, config bar
+  public/                  Lily58 (ZMK): keymap parser, behaviors, key inspector
+  corne/public/            Corne (QMK): keymap.c parser, keycodes, key inspector
   test/                    keymap parser tests
 
 .build/firmware/           built images, <board>/<variant>/ + manifest.json

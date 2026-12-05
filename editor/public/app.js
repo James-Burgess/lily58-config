@@ -1,6 +1,7 @@
 import { parseKeymap, serializeKeymap, rawFor, insertLayer as insertLayerText, removeLayer as removeLayerText } from './keymap.mjs'
 import { labelFor, kind, layerLabel, COMMON_KEYCODES } from './keys.mjs'
-import { h, initTooltips, selectInput } from './ui.mjs'
+import { h, selectInput } from './ui.mjs'
+import { createShell, renderBoard, keyCap, layerBlock, highlightKey } from '/shared/shell.mjs'
 import { openKeyEditor, openKeycodeEditor, openHelp } from './editors.mjs'
 
 // Which discovered config this editor is editing (?config=slug). Resolved at
@@ -35,11 +36,6 @@ const RAW_POS = [
 ]
 const POSITIONS = RAW_POS.map(([x, y, h]) => ({ x, y, w: 44, h: h ?? 44 }))
 
-const SCALE = 1
-const ORIGIN = 30
-const PAD = 22
-const COLORS = ['#6cb2ff', '#f59e0b', '#a78bfa', '#4ade80', '#fb7185']
-
 /* ------------------------------------------------------------------ settings */
 
 const CONF_TOGGLES = [
@@ -71,107 +67,85 @@ const state = {
   keymap: { text: '', saved: '', layers: [] },
   conf: { text: '', saved: '' },
   layout: { text: '', saved: '' },
-  dirty: false,
-  view: new URLSearchParams(location.search).get('view') || 'keymap',
 }
 
+const LEGEND = [
+  ['sw-key', 'Key', 'A normal key press'],
+  ['sw-mod', 'Modifier', 'Modifier keys (shift, ctrl, alt, gui)'],
+  ['sw-nav', 'Navigation', 'Arrows, home/end, page up/down'],
+  ['sw-layer', 'Layer', 'Momentary or layer-tap keys'],
+  ['sw-holdtap', 'Hold-tap', 'Mod-tap and one-shot modifiers'],
+  ['sw-word', 'Built-ins', 'Caps Word, key repeat, grave-escape'],
+  ['sw-bt', 'Bluetooth', 'Bluetooth profile keys'],
+  ['sw-power', 'Power', 'External power / battery cutoff'],
+  ['sw-light', 'Lighting', 'RGB underglow / backlight'],
+  ['sw-mouse', 'Mouse', 'Mouse move, scroll, click'],
+  ['sw-trans', 'System', 'Transparent, no-op, reset or bootloader'],
+]
+
+const shell = createShell({
+  brand: 'Lily58',
+  legend: LEGEND,
+  views: [
+    { id: 'keymap', icon: '⌨', label: 'Keymap' },
+    {
+      id: 'conf', icon: '⚙', label: 'Settings',
+      body: `<div class="panel">
+        <div id="settings-list" class="settings-list"></div>
+        <h2 class="raw-heading">Raw <code id="conf-raw-path">settings</code></h2>
+        <textarea id="conf-raw" class="raw" spellcheck="false"></textarea>
+      </div>`,
+    },
+    {
+      id: 'layout', icon: '▦', label: 'Layout',
+      body: `<div class="panel">
+        <p class="hint">Physical layout for ZMK Studio — <code id="layout-raw-path">layout</code>.</p>
+        <textarea id="layout-raw" class="raw" spellcheck="false"></textarea>
+      </div>`,
+    },
+  ],
+  slug: () => CONFIG,
+  onSave: () => save(),
+  onReload: () => load(),
+  onHelp: openHelp,
+  onNavigate: () => render(),
+  snapshot: () => ({
+    keymapText: state.keymap.text,
+    layers: structuredClone(state.keymap.layers),
+    conf: state.conf.text,
+    layout: state.layout.text,
+  }),
+  restore: s => {
+    state.keymap.text = s.keymapText
+    state.keymap.layers = s.layers
+    state.conf.text = s.conf
+    state.layout.text = s.layout
+    render()
+  },
+})
+
 const els = {
-  keymap: document.getElementById('keymap'),
+  ...shell.els,
   confRaw: document.getElementById('conf-raw'),
   layoutRaw: document.getElementById('layout-raw'),
   settingsList: document.getElementById('settings-list'),
-  status: document.getElementById('status'),
-  save: document.getElementById('save'),
-  reload: document.getElementById('reload'),
-  help: document.getElementById('help'),
-  viewTitle: document.getElementById('view-title'),
-  dirtyDot: document.getElementById('dirty-dot'),
-  keycodes: document.getElementById('keycodes'),
-  inspector: document.getElementById('inspector'),
-  views: {
-    keymap: document.getElementById('view-keymap'),
-    conf: document.getElementById('view-conf'),
-    layout: document.getElementById('view-layout'),
-    firmware: document.getElementById('view-firmware'),
-  },
-  navItems: document.querySelectorAll('.nav-item'),
 }
+const { setStatus } = shell
+const pushHistory = () => shell.history.push()
 
 /* ------------------------------------------------------------------ helpers */
 
 const layerName = n => layerLabel(state.keymap.layers[n], n)
 
-const posStyle = p => ({
-  left: (p.x - ORIGIN) * SCALE + PAD + 'px',
-  top: (p.y - ORIGIN) * SCALE + PAD + 'px',
-  width: p.w * SCALE + 'px',
-  height: p.h * SCALE + 'px',
-})
-
-/* ------------------------------------------------------------------ status */
-
-let statusTimer
-function setStatus(msg, kind = '') {
-  els.status.textContent = msg
-  els.status.className = 'status show' + (kind ? ' ' + kind : '')
-  clearTimeout(statusTimer)
-  statusTimer = setTimeout(() => els.status.classList.remove('show'), 2600)
-}
-
 /* ------------------------------------------------------------------ dirty */
 
 function updateDirty() {
   const keymapNow = serializeKeymap(state.keymap.text, state.keymap.layers)
-  const dirty =
+  shell.setDirty(
     keymapNow !== state.keymap.saved ||
-    (available.has('conf') && state.conf.text !== state.conf.saved) ||
-    (available.has('layout') && state.layout.text !== state.layout.saved)
-  state.dirty = dirty
-  els.save.disabled = !dirty
-  els.dirtyDot.hidden = !dirty
-  document.title = (dirty ? '● ' : '') + (config?.title || 'Lily58')
-}
-
-/* ------------------------------------------------------------------ history */
-
-let history = []
-let future = []
-
-function snapshot() {
-  return {
-    keymapText: state.keymap.text,
-    layers: structuredClone(state.keymap.layers),
-    conf: state.conf.text,
-    layout: state.layout.text,
-  }
-}
-
-function pushHistory() {
-  history.push(snapshot())
-  if (history.length > 100) history.shift()
-  future = []
-}
-
-function restore(s) {
-  state.keymap.text = s.keymapText
-  state.keymap.layers = s.layers
-  state.conf.text = s.conf
-  state.layout.text = s.layout
-  render()
-}
-
-function undo() {
-  if (!history.length) return
-  future.push(snapshot())
-  restore(history.pop())
-  setStatus('Undo')
-}
-
-function redo() {
-  if (!future.length) return
-  history.push(snapshot())
-  restore(future.pop())
-  setStatus('Redo')
+      (available.has('conf') && state.conf.text !== state.conf.saved) ||
+      (available.has('layout') && state.layout.text !== state.layout.saved),
+    config?.title || 'Lily58')
 }
 
 /* ------------------------------------------------------------------ load */
@@ -197,9 +171,8 @@ async function load() {
   state.layout.text = got.layout?.text ?? ''
   state.layout.saved = state.layout.text
 
-  history = []
-  future = []
-  render()
+  shell.history.clear()
+    render()
   setStatus('Loaded ' + km.path, 'ok')
 }
 
@@ -209,40 +182,8 @@ function render() {
   renderKeymap()
   renderConf()
   renderLayout()
-  syncNav()
   updateDirty()
-  if (state.view === 'firmware') showFirmware()
-}
-
-/* ------------------------------------------------------------------ firmware */
-
-// The Build / Flash panel lives in a module shared with the Corne editor. It
-// is loaded the first time its view is opened, then kept up to date by
-// `keys:saved` (fired after every save, since a save can make firmware stale).
-let firmwarePanel = null // a promise that settles once the panel is mounted
-
-function showFirmware() {
-  if (!firmwarePanel) {
-    firmwarePanel = import('/shared/firmware.mjs')
-      .then(m => m.mountFirmware(els.views.firmware, { slug: CONFIG }))
-      .catch(err => {
-        firmwarePanel = null
-        setStatus('Firmware panel failed: ' + err.message, 'error')
-      })
-  }
-  return firmwarePanel
-}
-
-function syncNav() {
-  if (!available.has(state.view)) state.view = 'keymap'
-  els.navItems.forEach(b => {
-    const ok = available.has(b.dataset.view)
-    b.hidden = !ok
-    b.classList.toggle('active', ok && b.dataset.view === state.view)
-  })
-  const titles = { keymap: 'Keymap', conf: 'Settings', layout: 'Layout', firmware: 'Firmware' }
-  els.viewTitle.textContent = titles[state.view] || 'Keymap'
-  for (const [k, el] of Object.entries(els.views)) el.hidden = k !== state.view
+  shell.syncNav(available)
 }
 
 function renderKeymap() {
@@ -250,22 +191,18 @@ function renderKeymap() {
   container.replaceChildren()
   const canRemove = state.keymap.layers.length > 1
   state.keymap.layers.forEach((layer, li) => {
-    const removeBtn = h('button', {
-      type: 'button',
-      class: 'layer-remove',
-      text: '✕',
-      title: 'Remove this layer',
-      tip: 'Remove this layer and its bindings.',
-      disabled: !canRemove,
-    })
-    removeBtn.addEventListener('click', () => removeLayer(li))
-
-    const head = h('div', { class: 'layer-head' },
-      h('span', { class: 'layer-dot', style: { background: COLORS[li % COLORS.length] } }),
-      h('span', { class: 'layer-name', text: layer.name.replace(/_layer$/, '') }),
-      h('span', { class: 'layer-count', text: `${layer.bindings.bindings.length} keys` }),
-      removeBtn)
-    container.appendChild(h('section', { class: 'layer-block' }, head, renderBoard(li), renderEncoder(li)))
+    container.appendChild(layerBlock({
+      index: li,
+      name: layer.name.replace(/_layer$/, ''),
+      count: layer.bindings.bindings.length,
+      canRemove,
+      onRemove: () => removeLayer(li),
+    }, renderBoard(POSITIONS, (p, i) => {
+      const b = layer.bindings.bindings[i]
+      if (!b) return keyCap({})
+      const { main, shift } = labelFor(b, layerName)
+      return keyCap({ kind: kind(b), main, shift, title: rawFor(b), index: i, onClick: () => editKey(li, i) })
+    }), renderEncoder(li)))
   })
 
   const addBtn = h('button', {
@@ -276,42 +213,6 @@ function renderKeymap() {
   })
   addBtn.addEventListener('click', addLayer)
   container.appendChild(addBtn)
-}
-
-function renderBoard(li) {
-  const layer = state.keymap.layers[li]
-  const board = h('div', { class: 'board' })
-
-  let maxX = 0
-  let maxY = 0
-  for (const p of POSITIONS) {
-    if (p.x + p.w > maxX) maxX = p.x + p.w
-    if (p.y + p.h > maxY) maxY = p.y + p.h
-  }
-  board.style.width = (maxX - ORIGIN) * SCALE + PAD * 2 + 'px'
-  board.style.height = (maxY - ORIGIN) * SCALE + PAD * 2 + 'px'
-
-  POSITIONS.forEach((p, i) => {
-    const b = layer.bindings.bindings[i]
-    if (!b) {
-      board.appendChild(h('button', { type: 'button', class: 'key empty', disabled: true, style: posStyle(p) }))
-      return
-    }
-
-    const { main, shift } = labelFor(b, layerName)
-    const key = h('button', {
-      type: 'button',
-      class: 'key ' + kind(b) + (main.length > 7 ? ' small' : ''),
-      title: rawFor(b),
-      style: posStyle(p),
-    })
-    key.dataset.ki = String(i)
-    if (shift) key.appendChild(h('span', { class: 'key-shift', text: shift }))
-    key.appendChild(h('span', { class: 'key-main', text: main }))
-    key.addEventListener('click', () => editKey(li, i))
-    board.appendChild(key)
-  })
-  return board
 }
 
 function renderEncoder(li) {
@@ -432,14 +333,7 @@ function editKey(li, ki) {
   })
 }
 
-// Light up the key currently being edited in the inspector.
-function highlightEditingKey(target) {
-  document.querySelectorAll('.key.editing').forEach(k => k.classList.remove('editing'))
-  if (!target) return
-  const block = els.keymap.children[target.li]
-  const key = block?.querySelector(`.key[data-ki="${target.ki}"]`)
-  key?.classList.add('editing')
-}
+const highlightEditingKey = target => highlightKey(els.keymap, target)
 
 function editEncoder(li, idx) {
   const layer = state.keymap.layers[li]
@@ -557,9 +451,8 @@ async function save() {
   state.keymap.layers = parseKeymap(keymapText)
   state.conf.saved = state.conf.text
   state.layout.saved = state.layout.text
-  history = []
-  future = []
-  updateDirty()
+  shell.history.clear()
+    updateDirty()
   setStatus('Saved ✓', 'ok')
   document.dispatchEvent(new CustomEvent('keys:saved'))
 }
@@ -569,22 +462,6 @@ async function save() {
 for (const k of COMMON_KEYCODES) {
   els.keycodes.appendChild(h('option', { value: k }))
 }
-
-initTooltips()
-
-els.navItems.forEach(btn => {
-  btn.addEventListener('click', () => {
-    state.view = btn.dataset.view
-    render()
-  })
-})
-
-els.save.addEventListener('click', save)
-els.reload.addEventListener('click', () => {
-  if (state.dirty && !confirm('Discard unsaved changes and reload from disk?')) return
-  load()
-})
-els.help.addEventListener('click', openHelp)
 
 let rawSession = false
 els.confRaw.addEventListener('focus', () => { rawSession = false })
@@ -608,23 +485,6 @@ els.layoutRaw.addEventListener('input', () => {
   updateDirty()
 })
 
-document.addEventListener('keydown', e => {
-  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
-  if (document.querySelector('.overlay')) return
-  const tag = document.activeElement?.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return
-  e.preventDefault()
-  if (e.shiftKey) redo()
-  else undo()
-})
-
-window.addEventListener('beforeunload', e => {
-  if (state.dirty) {
-    e.preventDefault()
-    e.returnValue = ''
-  }
-})
-
 async function boot() {
   const meta = await fetch('/api/configs').then(r => r.json())
   const mine = meta.configs.filter(c => c.board === 'lily58')
@@ -638,7 +498,7 @@ async function boot() {
   available.add('firmware')
 
   document.title = config.title
-  document.getElementById('sidebar-foot').textContent = 'Editing ' + config.dir
+  els.foot.textContent = 'Editing ' + config.dir
   document.getElementById('conf-raw-path').textContent = config.files.conf || 'settings'
   document.getElementById('layout-raw-path').textContent = config.files.layout || 'layout'
 
