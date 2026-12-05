@@ -1,0 +1,118 @@
+/*
+ * Lily58 ZMK keymap — "deepseek" variant
+ *
+ * Same core idea as the QMK "jim" keymaps, re-expressed for ZMK: stop using
+ * Shift for symbols — use a thumb key instead. Every symbol that normally
+ * needs Shift lives on the LOWER layer, clustered on the *left* hand.
+ *
+ *   hello  [hold LOWER] _ [release]  world
+ *
+ * FEATURES (ZMK equivalents of the QMK feature set)
+ * -------------------------------------------------
+ *   • Layer-tap thumbs  (&lt)   — tap = Backspace/Delete, hold = LOWER/RAISE
+ *   • Caps Word        (&caps_word)  — acronyms like THIS_WORD
+ *   • Key repeat       (&key_repeat) — re-send the last key
+ *   • Combos            (Q+W = Esc, Z+X = _, J+K = =)
+ *   • Bluetooth profiles + external power on RAISE (kept from the original)
+ *
+ * NOT ported from QMK (ZMK limitations / different approach):
+ *   • Tap dance / space-cadet — ZMK's tap-dance delays single taps by the
+ *     tapping term, which is bad on the space key. Home-row mods (&mt) are the
+ *     better ZMK idiom — see the commented block below.
+ *   • RGB underglow — the nice!nano build has no RGB; use &rgb_ug if your
+ *     board adds a strip.
+ *
+ * LAYERS
+ *   0 default  — QWERTY
+ *   1 lower    — symbols (left hand) + F-keys/nav (right hand)
+ *   2 raise    — Bluetooth, external power, media, F-keys, nav, Caps Word, repeat
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/ext_power.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        // ------------------------------------------------------------------
+        // Layer 0 — QWERTY
+        //
+        // Thumbs are layer-tap:
+        //   left  "&lt 1 BACKSPACE" = tap Backspace, hold LOWER (layer 1)
+        //   right "&lt 2 DELETE"    = tap Delete,   hold RAISE (layer 2)
+        // ------------------------------------------------------------------
+        default_layer {
+            bindings = <
+   &kp ESC  &kp N1  &kp N2  &kp N3  &kp N4  &kp N5                            &kp N6  &kp N7  &kp N8  &kp N9  &kp N0  &kp GRAVE
+   &kp TAB  &kp Q   &kp W   &kp E   &kp R   &kp T                             &kp Y   &kp U   &kp I   &kp O   &kp P   &kp MINUS
+ &kp LCTRL  &kp A   &kp S   &kp D   &kp F   &kp G                             &kp H   &kp J   &kp K   &kp L   &kp SEMI &kp SQT
+ &kp LSHFT  &kp Z   &kp X   &kp C   &kp V   &kp B   &kp DELETE  &kp BACKSPACE &kp N   &kp M   &kp COMMA &kp DOT &kp FSLH &kp RSHFT
+                           &kp LALT  &kp ENTER  &lt 1 BACKSPACE  &kp LGUI     &kp SPACE  &lt 2 DELETE  &kp RGUI  &kp ENTER
+            >;
+
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        };
+
+        // ------------------------------------------------------------------
+        // Layer 1 — LOWER: every symbol that normally needs Shift, on the left.
+        // Right hand gets F-keys + a nav cluster while the left hand holds LOWER.
+        // ------------------------------------------------------------------
+        lower_layer {
+            bindings = <
+ &kp EXCL  &kp AT  &kp HASH  &kp DOLLAR  &kp PRCNT  &kp CARET                   &kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6
+ &kp AMPS  &kp ASTERISK  &kp LPAR  &kp RPAR  &kp UNDERSCORE  &kp PLUS           &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12
+ &kp LBRC  &kp RBRC  &kp PIPE  &kp BSLH  &kp EQUAL  &kp TILDE                    &kp LEFT  &kp DOWN  &kp UP  &kp RIGHT  &kp HOME  &kp END
+ &kp LT  &kp GT  &kp COLON  &kp DQT  &kp QUESTION  &kp GRAVE  &trans  &trans     &kp PG_UP  &kp PG_DN  &kp DELETE  &kp INSERT  &trans  &trans
+                               &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans
+            >;
+
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        };
+
+        // ------------------------------------------------------------------
+        // Layer 2 — RAISE: Bluetooth, external power, media, F-keys, nav,
+        // Caps Word and key repeat.
+        // ------------------------------------------------------------------
+        raise_layer {
+            bindings = <
+ &bt BT_CLR  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &trans  &trans  &trans  &trans  &trans  &trans
+ &ext_power EP_ON  &ext_power EP_OFF  &ext_power EP_TOG  &kp C_PREVIOUS  &kp C_PLAY_PAUSE  &kp C_NEXT    &kp C_VOL_DN  &kp C_VOL_UP  &kp C_MUTE  &trans  &trans  &trans
+ &kp F1  &kp F2  &kp F3  &kp F4  &kp F5  &kp F6                       &trans  &kp LEFT  &kp DOWN  &kp UP  &kp RIGHT  &trans
+ &kp F7  &kp F8  &kp F9  &kp F10  &kp F11  &kp F12  &caps_word  &key_repeat   &kp PG_UP  &kp PG_DN  &kp HOME  &kp END  &trans  &trans
+                                   &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+        };
+    };
+
+    // ------------------------------------------------------------------
+    // COMBOS — press two keys at once for a third. key-positions are the
+    // physical switch indices (see the shield transform): Q=13 W=14,
+    // Z=37 X=38, J=31 K=32. Bigrams chosen so they won't fire while typing.
+    // ------------------------------------------------------------------
+    combos {
+        compatible = "zmk,combos";
+
+        combo_qw {
+            timeout-ms = <40>;
+            key-positions = <13 14>;
+            bindings = <&kp ESC>;
+        };
+
+        combo_zx {
+            timeout-ms = <40>;
+            key-positions = <37 38>;
+            bindings = <&kp UNDERSCORE>;
+        };
+
+        combo_jk {
+            timeout-ms = <40>;
+            key-positions = <31 32>;
+            bindings = <&kp EQUAL>;
+        };
+    };
+};

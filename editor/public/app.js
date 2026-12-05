@@ -3,9 +3,14 @@ import { labelFor, kind, layerLabel, COMMON_KEYCODES } from './keys.mjs'
 import { h, initTooltips, selectInput } from './ui.mjs'
 import { openKeyEditor, openKeycodeEditor, openHelp } from './editors.mjs'
 
-// Which named config this editor is editing (?config=slug), default "jim".
-const CONFIG = new URLSearchParams(location.search).get('config') || 'lily-jim'
+// Which discovered config this editor is editing (?config=slug). Resolved at
+// boot from config/lily58/*/, so new variants need no frontend change.
+let CONFIG = new URLSearchParams(location.search).get('config')
 const API = (name) => `/api/${name}?config=${CONFIG}`
+
+// Populated at boot: the selected config and which of its files exist.
+let config = null
+const available = new Set(['keymap'])
 
 /* ------------------------------------------------------------------ board
  * Physical key positions extracted from assets/keymap.svg (the staggered
@@ -118,12 +123,12 @@ function updateDirty() {
   const keymapNow = serializeKeymap(state.keymap.text, state.keymap.layers)
   const dirty =
     keymapNow !== state.keymap.saved ||
-    state.conf.text !== state.conf.saved ||
-    state.layout.text !== state.layout.saved
+    (available.has('conf') && state.conf.text !== state.conf.saved) ||
+    (available.has('layout') && state.layout.text !== state.layout.saved)
   state.dirty = dirty
   els.save.disabled = !dirty
   els.dirtyDot.hidden = !dirty
-  document.title = (dirty ? '● ' : '') + 'Lily58'
+  document.title = (dirty ? '● ' : '') + (config?.title || 'Lily58')
 }
 
 /* ------------------------------------------------------------------ history */
@@ -172,18 +177,25 @@ function redo() {
 
 async function load() {
   setStatus('Loading…')
-  const [km, cf, lay] = await Promise.all([
-    fetch(API('keymap')).then(r => r.json()),
-    fetch(API('conf')).then(r => r.json()),
-    fetch(API('layout')).then(r => r.json()),
-  ])
+  const names = ['keymap', 'conf', 'layout'].filter(n => available.has(n))
+  const results = await Promise.all(names.map(async n => {
+    const r = await fetch(API(n))
+    const data = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(`${n}: ${data.error || r.status}`)
+    return [n, data]
+  }))
+  const got = Object.fromEntries(results)
+
+  const km = got.keymap
   state.keymap.text = km.text
   state.keymap.saved = km.text
   state.keymap.layers = parseKeymap(km.text)
-  state.conf.text = cf.text
-  state.conf.saved = cf.text
-  state.layout.text = lay.text
-  state.layout.saved = lay.text
+
+  state.conf.text = got.conf?.text ?? ''
+  state.conf.saved = state.conf.text
+  state.layout.text = got.layout?.text ?? ''
+  state.layout.saved = state.layout.text
+
   history = []
   future = []
   render()
@@ -201,7 +213,12 @@ function render() {
 }
 
 function syncNav() {
-  els.navItems.forEach(b => b.classList.toggle('active', b.dataset.view === state.view))
+  if (!available.has(state.view)) state.view = 'keymap'
+  els.navItems.forEach(b => {
+    const ok = available.has(b.dataset.view)
+    b.hidden = !ok
+    b.classList.toggle('active', ok && b.dataset.view === state.view)
+  })
   const titles = { keymap: 'Keymap', conf: 'Settings', layout: 'Layout' }
   els.viewTitle.textContent = titles[state.view] || 'Keymap'
   for (const [k, el] of Object.entries(els.views)) el.hidden = k !== state.view
@@ -494,8 +511,8 @@ async function save() {
   const keymapText = serializeKeymap(state.keymap.text, state.keymap.layers)
   const payloads = [
     { name: 'keymap', text: keymapText },
-    { name: 'conf', text: state.conf.text },
-    { name: 'layout', text: state.layout.text },
+    ...(available.has('conf') ? [{ name: 'conf', text: state.conf.text }] : []),
+    ...(available.has('layout') ? [{ name: 'layout', text: state.layout.text }] : []),
   ]
   setStatus('Saving…')
   const results = await Promise.all(
@@ -530,9 +547,6 @@ async function save() {
 for (const k of COMMON_KEYCODES) {
   els.keycodes.appendChild(h('option', { value: k }))
 }
-
-document.getElementById('sidebar-foot').textContent =
-  'Save writes to config/lily58.keymap, .conf and .json.'
 
 initTooltips()
 
@@ -589,4 +603,23 @@ window.addEventListener('beforeunload', e => {
   }
 })
 
-load().catch(err => setStatus('Load failed: ' + err.message, 'error'))
+async function boot() {
+  const meta = await fetch('/api/configs').then(r => r.json())
+  const mine = meta.configs.filter(c => c.board === 'lily58')
+  CONFIG = CONFIG || meta.defaults?.lily58 || mine[0]?.slug
+  config = mine.find(c => c.slug === CONFIG)
+  if (!config) throw new Error(`no Lily58 config "${CONFIG || ''}" in config/lily58/`)
+  CONFIG = config.slug
+
+  available.clear()
+  for (const name of Object.keys(config.files)) available.add(name)
+
+  document.title = config.title
+  document.getElementById('sidebar-foot').textContent = 'Editing ' + config.dir
+  document.getElementById('conf-raw-path').textContent = config.files.conf || 'settings'
+  document.getElementById('layout-raw-path').textContent = config.files.layout || 'layout'
+
+  await load()
+}
+
+boot().catch(err => setStatus('Load failed: ' + err.message, 'error'))

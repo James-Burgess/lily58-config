@@ -11,19 +11,44 @@ node editor/server.mjs
 
 Then open **http://127.0.0.1:8787**.
 
-## Named configs
+## Config discovery
 
-The landing page lists every named keymap config in `config/`, each routed to
-the right board editor:
+The editor discovers every variant folder under `config/` at startup — there is
+no config registry to keep in sync. One folder = one editable keymap:
 
-| Config | Board | Firmware | File |
-|---|---|---|---|
-| `jim — Lily58` | Lily58 | ZMK | `config/lily58.keymap` |
-| `deepseek — Lily58` | Lily58 | ZMK | `config/lily58.deepseek.keymap` |
-| `jim — Corne` | Corne | QMK | `config/corne/keymap.c` |
+```
+config/
+├── lily58/                 # board folder
+│   ├── _template/          # optional shared defaults for the board
+│   │   ├── lily58.conf
+│   │   └── lily58.json
+│   ├── v1/                 # variant folder
+│   │   ├── lily58.keymap   # required (any *.keymap works)
+│   │   ├── lily58.conf     # optional, falls back to _template/
+│   │   └── lily58.json     # optional, falls back to _template/
+│   └── v2/
+│       └── lily58.keymap
+└── corne/
+    ├── _template/          # optional
+    │   ├── config.h
+    │   └── rules.mk
+    └── v1/
+        └── keymap.c        # required
+```
 
-The list is defined in `editor/configs.mjs`. Add a keymap file and a
-`configs.mjs` entry to make it editable — no frontend changes needed.
+Rules:
+
+- Board folders are defined in `editor/configs.mjs` (`lily58`, `corne`).
+- Every non-hidden, non-underscore subfolder becomes a config named
+  `<board>-<folder>` (e.g. `lily58-v2`).
+- Hidden (`.foo`) and `_template` folders are skipped.
+- Lily58 variants need a `*.keymap`; Corne variants need `keymap.c`.
+- Optional files are looked up in the variant, then `config/<board>/_template/`,
+  then `config/<board>/`.
+- Add a variant by creating the folder and keymap, then restart the server. The
+  landing page and both editors pick it up automatically.
+
+Current examples: `lily58-v1`, `lily58-v2`, `corne-v1`.
 
 ## Key editing
 
@@ -50,32 +75,39 @@ part of the binding).
 
 | Route | Purpose |
 |---|---|
-| `/` | landing page — pick a config |
+| `/` | landing page — pick a config, grouped by board |
 | `/lily/?config=<slug>` | Lily58 (ZMK) editor — keymap / encoder / settings / layout |
 | `/corne/?config=<slug>` | Corne (QMK) editor — keymap |
-| `GET /api/configs` | list of named configs |
+| `GET /api/configs` | discovered configs, their files, and per-board defaults |
 | `GET/POST /api/{keymap,conf,layout}?config=<slug>` | read/write one config's file |
+
+`/lily/` and `/corne/` without a `?config=` redirect to the first discovered
+variant for that board.
 
 ## Structure
 
 ```
 editor/
 ├── server.mjs        # unified HTTP server (landing + both editors + API)
-├── configs.mjs       # named-config registry + write guards
-├── landing.html      # config picker
+├── configs.mjs       # discovery rules + write guards
+├── landing.html      # config picker, grouped by board
 ├── public/           # Lily58 (ZMK) editor UI
-└── corne/public/     # Corne (QMK) editor UI
+├── corne/
+│   ├── server.mjs    # standalone Corne server (optional; unified one is preferred)
+│   └── public/       # Corne (QMK) editor UI
+└── test/             # parser + discovery tests (fixtures are stable, not live configs)
 ```
+
+Run tests with `node --test editor/test/*.test.mjs`.
 
 ## Notes
 
 - `PORT` env var overrides `8787`; `HOST` overrides `127.0.0.1`.
-- The Lily58 `deepseek` variant shares `lily58.conf` / `lily58.json` with `jim`
-  (those are board-level settings, not keymap-level) — so editing "Settings" or
-  "Layout" in either lily config touches the same files.
-- After saving, review `git diff config/` before committing. The Lily58 editors
-  do not cover `behaviors.dtsi`/macros/combos in `configs.mjs` — edit those in
-  the raw keymap if needed.
-- To **build/flash** a specific variant: `build/lily58.sh` builds whatever is in
-  `config/lily58.keymap`. To build the `deepseek` variant, copy it over that
-  path first (or wire a variant flag into the build — TODO).
+- Settings/layout are optional: if a Lily58 variant has neither its own `conf`
+  nor `json`, the board `_template/` copy (if present) is edited instead, so
+  every variant sharing a template shares those files. Tabs for missing files
+  are hidden.
+- After saving, review `git diff config/` before committing.
+- To build a specific variant, the build scripts still expect one keymap at a
+  fixed path — point them at `config/<board>/<variant>/` (or select the variant
+  there) before building.

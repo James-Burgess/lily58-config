@@ -17,10 +17,20 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
-import { CONFIGS, getConfig, KEYMAP_GUARDS, CONF_GUARD, LAYOUT_GUARD } from './configs.mjs'
+import {
+  BOARDS,
+  CONFIG_ROOT,
+  CONFIGS,
+  REPO_ROOT,
+  defaultFor,
+  defaultForFile,
+  getConfig,
+  KEYMAP_GUARDS,
+  CONF_GUARD,
+  LAYOUT_GUARD,
+} from './configs.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const REPO_ROOT = path.resolve(__dirname, '..')
 
 const PUBLIC_DIRS = {
   lily: path.join(__dirname, 'public'),
@@ -52,13 +62,19 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString('utf8')
 }
 
-// Resolve a config + file name to the absolute repo path (or null).
+// Resolve a config + file name to the absolute repo path (or an error).
 function resolveFile(slug, file) {
   const cfg = getConfig(slug)
   if (!cfg) return { error: 'unknown config: ' + slug }
   const rel = cfg.files[file]
   if (!rel) return { error: `config "${cfg.title}" has no "${file}" file` }
-  return { abs: path.join(REPO_ROOT, rel), rel, board: cfg.board }
+  const abs = path.resolve(REPO_ROOT, rel)
+  // Discovery only produces paths under config/, but never trust a writable
+  // path that escaped it.
+  if (abs !== CONFIG_ROOT && !abs.startsWith(CONFIG_ROOT + path.sep)) {
+    return { error: 'refusing path outside config/: ' + rel }
+  }
+  return { abs, rel, board: cfg.board }
 }
 
 function guardFor(cfg, file, text) {
@@ -81,15 +97,26 @@ const server = createServer(async (req, res) => {
 
     // ---- config list ----
     if (p === '/api/configs') {
-      const list = CONFIGS.map((c) => ({ slug: c.slug, board: c.board, name: c.name, title: c.title }))
-      return send(res, 200, JSON.stringify({ configs: list }))
+      const list = CONFIGS.map((c) => ({
+        slug: c.slug,
+        board: c.board,
+        boardLabel: c.boardLabel,
+        name: c.name,
+        title: c.title,
+        dir: c.dir,
+        files: c.files,
+      }))
+      const defaults = Object.fromEntries(
+        Object.keys(BOARDS).map((id) => [id, defaultFor(id)?.slug ?? null]),
+      )
+      return send(res, 200, JSON.stringify({ configs: list, defaults }))
     }
 
     // ---- config file read/write ----
     const fileMatch = p.match(/^\/api\/(keymap|conf|layout)$/)
     if (fileMatch) {
       const file = fileMatch[1]
-      const slug = url.searchParams.get('config') || 'lily-jim'
+      const slug = url.searchParams.get('config') || defaultForFile(file)?.slug
       const cfg = getConfig(slug)
       if (!cfg) return send(res, 404, JSON.stringify({ error: 'unknown config: ' + slug }))
       const r = resolveFile(slug, file)
@@ -119,6 +146,17 @@ const server = createServer(async (req, res) => {
       return send(res, 405, JSON.stringify({ error: 'method not allowed' }))
     }
 
+    // ---- /lily/ and /corne/ without ?config= → first discovered variant ----
+    const boardRoot = p.match(/^\/(lily|corne)\/?$/)
+    if (boardRoot && !url.searchParams.get('config')) {
+      const board = boardRoot[1] === 'lily' ? 'lily58' : 'corne'
+      const first = defaultFor(board)
+      if (first) {
+        res.writeHead(302, { Location: `/${boardRoot[1]}/?config=${first.slug}` })
+        return res.end()
+      }
+    }
+
     // ---- static files: /lily/… and /corne/… ----
     const mount = p.match(/^\/(lily|corne)\/(.*)$/)
     if (mount) {
@@ -146,7 +184,10 @@ const server = createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`Unified editor → http://${HOST}:${PORT}`)
   for (const c of CONFIGS) {
-    const editor = c.board === 'lily58' ? `/lily/?config=${c.slug}` : `/corne/?config=${c.slug}`
+    const editor = `${BOARDS[c.board].editor}?config=${c.slug}`
     console.log(`  ${c.title.padEnd(22)} ${editor}`)
+  }
+  if (!CONFIGS.length) {
+    console.log('  no configs found — add config/<board>/<variant>/ with a keymap file')
   }
 })

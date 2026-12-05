@@ -1,156 +1,117 @@
-# Lily58 (ZMK)
+# Jimmys Keys.
+
+Main repo to manage the configs for my lily58-zmk and corne/crkbd-qmk
+
+
+## The boards
+
+### Lily58 (wireless)
 
 A 58-key split columnar-staggered keyboard running [ZMK](https://zmk.dev/) on two
 **nice!nano v2** (nRF52840) controllers, used wirelessly over Bluetooth.
 
 ![picture](assets/image.jpg)
 
-## Keymap
 
-![keymap](assets/keymap.png)
+### Corne (wired)
+A 42-key (3×6+3) split keyboard running [QMK](https://qmk.firmware/) on two
+**ATmega32U4** controllers — an Elite-C (left) and an Arduino Pro Micro (right),
+used wired over USB + TRRS and OLED SCREENS.
 
-[Editable SVG](assets/keymap.svg) — the diagram follows the actual `bindings`
-in `config/lily58.keymap` (the ASCII comment blocks in that file are slightly
-out of date and should not be trusted over the `bindings`).
 
-- **Default (layer 0)** — base QWERTY.
-- **Lower (layer 1)** — hold `LOWER` (right thumb): Bluetooth profiles, F1–F12,
-  symbols, external-power controls.
-- **Raise (layer 2)** — hold `RAISE` (left thumb): number row, F1–F12, arrows,
-  symbols.
-- **Encoder** (optional) — volume up / down (see [Options](#options)).
+## Development
 
-## Everyday use
-
-- The **left half is the central** (connects to the computer); the right half
-  connects to the left over Bluetooth.
-- **Pairing / profiles:** hold `LOWER`, then tap `BT1`–`BT5` to switch between up
-  to five paired devices. `BT_CLR` clears the current profile slot.
-- **Reset:** a single press restarts the firmware; a **double-tap** enters the
-  bootloader (used for flashing).
-- **Charging:** each nice!nano charges its LiPo over its USB-C port.
-
-## Repo layout
-
-```
-.
-├── .github/workflows/build.yml   # GitHub Actions build
-├── build.yaml                    # which board+shield combos to build
-├── Dockerfile                    # offline firmware builder
-├── docker-compose.yml            # mounts config/ + build cache
-├── assets/                       # keymap diagram (PNG + editable SVG)
-├── editor/                       # local keymap editor (see below)
-├── scripts/
-│   ├── build-firmware.sh         # one-command Docker build
-│   ├── docker-build.sh           # west build matrix driver
-│   └── flash.py                  # guided CLI flasher
-└── config/
-    ├── lily58.keymap             # keymap (edit this for keys/layers)
-    ├── lily58.conf               # ZMK Kconfig options
-    ├── lily58.json               # physical layout (used by ZMK Studio)
-    └── west.yml                  # pins the ZMK version
-```
-
-## Edit the keymap offline
-
-A tiny local editor lives in `editor/` (zero dependencies, no network, no build
-step):
+### The keymap editor 
+A single unified editor lives in `editor/` (zero dependencies, no network, no
+build step) and covers **both** boards and all named keymap variants:
 
 ```sh
 node editor/server.mjs
 # open http://127.0.0.1:8787
 ```
 
-- Every layer at once on the real staggered Lily58 shape.
-- Click a key to change its behavior, with a live keycap preview and a searchable
-  keycode grid that shows each key's Shift symbol.
-- The encoder row under each layer sets the clockwise / counter-clockwise action.
-- **Settings** edits `config/lily58.conf`; **Layout** edits the ZMK Studio JSON.
-- One **Save** writes all three files. `Ctrl`/`Cmd` + `Z` undoes keymap edits.
+#### Adding a keymap
 
-See [`editor/README.md`](editor/README.md).
+The editor discovers every folder under `config/<board>/` automatically — one
+folder is one keymap variant. To add one:
 
-## Making changes
+```sh
+mkdir config/lily58/v3
+cp config/lily58/v2/lily58.keymap config/lily58/v3/
+```
 
-**Keymap** — edit `config/lily58.keymap` (or use the editor above). Layers are
-`default_layer` (0), `lower_layer` (1) and `raise_layer` (2). Common bindings:
+Restart `node editor/server.mjs` and the new variant appears on the landing
+page.
 
-| Binding | Meaning |
-|---|---|
-| `&kp X` | press key `X` (e.g. `&kp A`, `&kp LSHFT`) |
-| `&mo N` | hold to activate layer `N` |
-| `&trans` | transparent — falls through to the layer below |
-| `&bt BT_SEL N` / `&bt BT_CLR` | select / clear Bluetooth profile |
-| `&ext_power EP_ON` / `EP_OFF` / `EP_TOG` | battery / ext-power control |
+- **Lily58:** any `*.keymap` works. An optional `lily58.conf` / `lily58.json`
+  in the variant overrides shared defaults placed in
+  `config/lily58/_template/`.
+- **Corne:** the keymap must be named `keymap.c`.
 
-**Options** — `config/lily58.conf`:
+There is no registry file to edit. Folders starting with `_` (like `_template`)
+or `.` are ignored.
 
-- Uncomment `CONFIG_EC11=y` (and `CONFIG_EC11_TRIGGER_GLOBAL_THREAD=y`) to enable
-  the encoder. The volume `sensor-bindings` are already present in the keymap.
-- `CONFIG_ZMK_DISPLAY=y` enables the OLED display.
+### Building & flashing boards
 
-**Builds** — `build.yaml` lists each `board` + `shield` pair. Add or remove lines
-here to change what gets built (left, right, and a `settings_reset` image).
+> The first `docker compose build` downloads the toolchain and ZMK sources; after that, builds work offline. 
+> Re-run `docker compose build` only if `config/west.yml` changes.
 
-**ZMK version** — `config/west.yml` → `revision:`. It currently tracks `main`
-(latest). Pin it to a tag (e.g. `v0.3.0`) for a stable release.
 
-## Building & flashing
-
-### Locally with Docker (recommended, offline)
-
+#### Lily58
+##### Building
 Everything runs in a container — no GitHub required, and fully offline after the
 first image build.
-
 ```sh
-./scripts/build-firmware.sh            # all: left, right, settings_reset
-./scripts/build-firmware.sh left       # just the left half
-./scripts/build-firmware.sh right      # just the right half
+./build/build.sh lily58                # or:
+./build/lily58.sh                      # all: left, right, settings_reset
+./build/lily58.sh left                 # just the left half
+./build/lily58.sh right                # just the right half
 ```
 
-UF2 files are written to `.build/firmware/`. The first `docker compose build`
-downloads the toolchain and ZMK sources; after that, builds work offline. Re-run
-`docker compose build` only if `config/west.yml` changes.
+> UF2 files are written to `.build/firmware/`. 
 
-### Via GitHub Actions (alternative)
-
-1. Push your change (or merge the PR). The workflow builds `lily58_left`,
-   `lily58_right` and `settings_reset`.
-2. Open the Actions run and download the `firmware` artifact.
-3. Unzip it — it contains one UF2 per side.
-
-### Manual `west build`
-
-```sh
-west build -d build/left  -b nice_nano//zmk -- -DSHIELD=lily58_left
-west build -d build/right -b nice_nano//zmk -- -DSHIELD=lily58_right
-```
-
-> Board id note: current ZMK uses `nice_nano//zmk` (nice!nano v2). ZMK ≤ v0.3
-> used the older name `nice_nano_v2`.
-
-### Flashing
-
+##### Flashing
 **Double-tap reset** on one half → a `NICENANO` drive mounts. Copy the matching
 UF2 onto the drive (left file → left half, right file → right half). It flashes
 and resets automatically. Repeat for the other half.
 
-A guided CLI flasher handles the timing and macOS quirks for you (plain writes,
-no `cp` xattr errors), flashes each half one at a time, and verifies the reboot:
+A guided CLI flasher handles the timing and macOS quirks and flashes each half one at a time, and verifies the reboot:
 
 ```sh
-python3 scripts/flash.py                 # walkthrough (left -> right -> key test)
-python3 scripts/flash.py --side left     # flash only one half
-python3 scripts/flash.py --status        # detect drives / boards
+python3 flash/lily58.py                 # walkthrough (left -> right -> key test)
+python3 flash/lily58.py --side left     # flash only one half
+python3 flash/lily58.py --status        # detect drives / boards
 ```
 
 Point it at your firmware with `--firmware-dir` (default `.build/firmware`).
+---
 
-## Resetting settings / re-pairing
+#### Corne (QMK)
+##### Building
 
-If the halves stop talking after a big update, flash `settings_reset` first, then
-re-flash the firmware and re-pair:
+```sh
+./build/build.sh corne                  # or:
+./build/corne.sh
+```
 
-1. Double-tap reset and copy the `settings_reset` UF2.
-2. Re-flash the normal firmware.
-3. Re-pair Bluetooth, and re-establish the pairing between the two halves.
+`build/corne.sh` downloads the latest QMK from upstream (shallow clone, cached in
+`.cache/qmk/`), overlays `config/corne/` into `keyboards/crkbd/keymaps/jim/`, and
+compiles. The resulting `.hex` lands in `.build/corne/crkbd_rev1_jim.hex`.
+
+##### Flashing
+
+The two halves use **different bootloaders**, so each has its own procedure:
+
+```sh
+./flash/corne.sh left    # Elite-C  -> Atmel DFU bootloader (dfu-programmer)
+./flash/corne.sh right   # Pro Micro -> Caterina bootloader (avrdude)
+```
+
+Each script watches for the bootloader for ~2 minutes, so you can **double-tap
+RESET** on the matching half and it will flash automatically.
+
+> The `RESET` keycode (Adjust layer) soft-resets the *right* half only (compiled
+> for Caterina). To reflash the left Elite-C, use its physical reset button.
+
+The left half is the USB master. Keep only the **left** half in USB and connect
+the two halves with the TRRS cable.

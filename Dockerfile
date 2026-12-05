@@ -28,7 +28,7 @@ RUN west init -l config \
 #    build matrix; the entrypoint script does the actual builds.
 COPY config ./config
 COPY build.yaml ./build.yaml
-COPY scripts/docker-build.sh /usr/local/bin/docker-build.sh
+COPY build/docker-build.sh /usr/local/bin/docker-build.sh
 RUN chmod +x /usr/local/bin/docker-build.sh
 
 ENV OUT=/out \

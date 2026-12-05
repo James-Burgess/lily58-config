@@ -100,6 +100,10 @@ nav {
   text-align: left;
 }
 
+.nav-item[hidden] {
+  display: none;
+}
+
 .nav-item:hover {
   background: var(--panel);
   color: var(--text);

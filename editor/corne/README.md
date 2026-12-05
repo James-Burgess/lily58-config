@@ -6,10 +6,12 @@ internet, no build step — just Node (18+).
 ## Run
 
 ```sh
-node editor/corne/server.mjs
+node editor/corne/server.mjs          # standalone Corne editor
+# or: node editor/server.mjs          # unified editor for both boards (preferred)
 ```
 
-Then open **http://127.0.0.1:8788**.
+Then open **http://127.0.0.1:8788** (or **:8787** for the unified server).
+The standalone server discovers every `config/corne/<variant>/keymap.c`.
 
 ## What it does
 
@@ -19,8 +21,8 @@ Then open **http://127.0.0.1:8788**.
   F-keys, punctuation, navigation, modifiers, media, RGB Matrix, boot), layer
   functions (`MO` / `TG` / `TO` / `TT` / `OSL` / `LT`), plus a raw input for any
   keycode. Each keycap shows its **Shift symbol** in the corner.
-- **Save** writes back to `config/corne/keymap.c`. `Ctrl`/`Cmd` + `Z` /
-  `Shift` + `Z` undo and redo.
+- **Save** writes back to the variant's `keymap.c` (default: the first
+  `config/corne/<variant>/`). `Ctrl`/`Cmd` + `Z` / `Shift` + `Z` undo and redo.
 
 ## What it touches
 
@@ -32,7 +34,7 @@ ADJUST) and `process_record_user` — is preserved byte-for-byte.
 
 | File | Role |
 |---|---|
-| `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for `config/corne/keymap.c`. Loopback only. |
+| `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for any discovered `config/corne/<variant>/keymap.c`. Loopback only. |
 | `public/parser.mjs` | Pure parse/serialize of the `keymaps[]` array (no DOM). |
 | `public/keycodes.mjs` | QMK keycode metadata: labels, Shift map, candidate list, layer functions. |
 | `public/layout.mjs` | Corne 3×6+3 key geometry (columnar stagger). |
@@ -42,7 +44,7 @@ ADJUST) and `process_record_user` — is preserved byte-for-byte.
 ## Notes
 
 - `PORT` / `HOST` env vars override the defaults (`8788`, `127.0.0.1`).
-- After saving, review `git diff config/corne/keymap.c` before committing, then
+- After saving, review `git diff config/corne/` before committing, then
   rebuild with `./build/corne.sh` and flash with `./flash/corne.sh`.
-- The editor does not manage `config/corne/config.h` / `rules.mk` — edit those
-  directly.
+- The editor does not manage `config.h` / `rules.mk` — edit those directly in
+  the variant folder (or a shared `config/corne/_template/`).

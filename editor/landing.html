@@ -51,6 +51,15 @@
         white-space: nowrap;
       }
       .arrow { color: var(--muted); font-size: 15px; }
+      .group { margin-bottom: 22px; }
+      .group h2 {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
       .note { margin-top: 24px; font-size: 12px; color: var(--muted); line-height: 1.5; }
       code { background: #252936; padding: 1px 5px; border-radius: 4px; }
     </style>
@@ -68,19 +77,40 @@
     </div>
     <script type="module">
       const list = document.getElementById('list')
+      const BOARD_LABELS = { lily58: 'Lily58 · ZMK', corne: 'Corne · QMK' }
       try {
         const res = await fetch('/api/configs')
         const data = await res.json()
-        list.innerHTML = data.configs
-          .map((c) => {
-            const editor = c.board === 'lily58' ? '/lily/' : '/corne/'
-            return `<a class="config" href="${editor}?config=${c.slug}">
-              <span class="name">${c.name}</span>
-              <span class="arrow">→</span>
-              <span class="board">${c.board === 'lily58' ? 'Lily58' : 'Corne'}</span>
-            </a>`
-          })
-          .join('')
+
+        if (!data.configs.length) {
+          list.innerHTML = '<p class="sub">No configs found. Add a variant folder with a keymap under <code>config/&lt;board&gt;/</code>.</p>'
+        } else {
+          const byBoard = new Map()
+          for (const c of data.configs) {
+            if (!byBoard.has(c.board)) byBoard.set(c.board, [])
+            byBoard.get(c.board).push(c)
+          }
+
+          list.innerHTML = [...byBoard]
+            .map(([board, configs]) => {
+              const rows = configs
+                .map((c) => {
+                  const editor = board === 'lily58' ? '/lily/' : '/corne/'
+                  const file = c.files.keymap.replace(/^config\//, '')
+                  return `<a class="config" href="${editor}?config=${c.slug}">
+                    <span class="name">${c.name}</span>
+                    <span class="arrow">→</span>
+                    <span class="board">${file}</span>
+                  </a>`
+                })
+                .join('')
+              return `<section class="group">
+                <h2>${BOARD_LABELS[board] || board}</h2>
+                ${rows}
+              </section>`
+            })
+            .join('')
+        }
       } catch (err) {
         list.innerHTML = `<p class="sub">Failed to load config list: ${err.message}</p>`
       }

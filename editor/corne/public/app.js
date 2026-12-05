@@ -6,8 +6,9 @@ import { positions } from './layout.mjs'
 const U = 54 // px per layout unit
 const POS = positions()
 
-// Which named config this editor is editing (?config=slug), default "jim".
-const CONFIG = new URLSearchParams(location.search).get('config') || 'corne-jim'
+// Which discovered config this editor is editing (?config=slug), resolved at
+// boot from config/corne/*/ so new variants need no frontend change.
+let CONFIG = new URLSearchParams(location.search).get('config')
 const API = () => `/api/keymap?config=${CONFIG}`
 
 const $ = (sel) => document.querySelector(sel)
@@ -253,7 +254,16 @@ window.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') closeDialog()
   })
 
-  load().catch((err) => {
+  boot().catch((err) => {
     $('#status').textContent = 'load failed: ' + err.message
   })
 })
+
+async function boot() {
+  if (!CONFIG) {
+    const meta = await fetch('/api/configs').then((r) => r.json())
+    CONFIG = meta.defaults?.corne || meta.configs.find((c) => c.board === 'corne')?.slug
+  }
+  if (!CONFIG) throw new Error('no Corne configs in config/corne/')
+  await load()
+}

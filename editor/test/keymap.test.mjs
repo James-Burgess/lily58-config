@@ -6,7 +6,9 @@ import path from 'node:path'
 import { parseKeymap, serializeKeymap, parseBindingChunks, rawFor, insertLayer, removeLayer, makeLayerNode } from '../public/keymap.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const keymapPath = path.resolve(here, '../../config/lily58.keymap')
+// Stable fixture (copied from a Lily58 variant) so parser tests don't break
+// whenever a real keymap is edited.
+const keymapPath = path.resolve(here, 'fixtures/lily58.keymap')
 const original = readFileSync(keymapPath, 'utf8')
 
 test('round-trips the repo keymap byte-for-byte', () => {
