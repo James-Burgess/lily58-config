@@ -2,10 +2,10 @@
 #
 # Build Lily58 firmware locally with Docker — no GitHub required.
 #
-#   ./scripts/build-firmware.sh            # all shields
-#   ./scripts/build-firmware.sh left       # lily58_left
-#   ./scripts/build-firmware.sh right      # lily58_right
-#   ./scripts/build-firmware.sh settings_reset
+#   ./build/lily58.sh            # all shields
+#   ./build/lily58.sh left       # lily58_left
+#   ./build/lily58.sh right      # lily58_right
+#   ./build/lily58.sh settings_reset
 #
 # The first run builds the image (pulls the ZMK toolchain and vendors ZMK +
 # Zephyr); later runs are offline. Output: .build/firmware/*.uf2

@@ -13,10 +13,10 @@ Why this script (instead of plain `cp`):
   and watches the board reboot.
 
 Usage:
-  python3 scripts/flash.py               # guided walkthrough
-  python3 scripts/flash.py --status      # just detect drives / boards
-  python3 scripts/flash.py --side left   # flash only the left half
-  python3 scripts/flash.py --firmware-dir path/to/firmware
+  python3 flash/lily58.py               # guided walkthrough
+  python3 flash/lily58.py --status      # just detect drives / boards
+  python3 flash/lily58.py --side left   # flash only the left half
+  python3 flash/lily58.py --firmware-dir path/to/firmware
 
 The firmware .uf2 files are looked up in --firmware-dir (default .build/firmware).
 """

@@ -1,4 +1,4 @@
-# local build artifacts
-build/
+# build artifacts / caches (never tracked)
 .build/
+.cache/
 .DS_Store
