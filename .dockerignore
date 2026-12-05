@@ -1,12 +1,13 @@
+# Only the ZMK toolchain image is built from this context (docker/Dockerfile).
+# It needs just the board's west.yml and docker/zmk-build.py.
 .git
-.gitignore
 .build
-build
-assets
+.cache
+keys
 editor
-node_modules
-.DS_Store
-**/.DS_Store
-**/*.pyc
+assets
+docs
 **/__pycache__
+**/*.pyc
+.DS_Store
 *.md

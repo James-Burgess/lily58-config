@@ -1,0 +1,415 @@
+/* firmware.css — styles for the Build / Flash panel (firmware.mjs).
+   Scoped under .fw and driven by the host page's colour variables where they
+   exist, with fallbacks so it works on any editor page. */
+
+.fw {
+  --fw-panel: var(--panel, #161b22);
+  --fw-panel-2: var(--panel-2, #1b2129);
+  --fw-border: var(--border, #262e38);
+  --fw-border-2: var(--border-2, #303a46);
+  --fw-text: var(--text, #e7edf4);
+  --fw-muted: var(--muted, #8a97a5);
+  --fw-faint: var(--faint, #5b6875);
+  --fw-accent: var(--accent, #6cb2ff);
+  --fw-accent-2: var(--accent-2, #4a9df2);
+  --fw-ok: var(--ok, #4ade80);
+  --fw-warn: var(--warn, #fbbf24);
+  --fw-error: var(--error, #fb7185);
+  --fw-bg: var(--bg, #0d1014);
+
+  display: grid;
+  gap: 14px;
+  color: var(--fw-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fw-card {
+  background: var(--fw-panel);
+  border: 1px solid var(--fw-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  max-width: 780px;
+}
+
+.fw-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fw-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fw-lead {
+  min-width: 0;
+}
+
+.fw-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  vertical-align: 1px;
+  border: 1px solid transparent;
+}
+
+.fw-badge.ok {
+  color: var(--fw-ok);
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.fw-badge.warn {
+  color: var(--fw-warn);
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.fw-badge.off {
+  color: var(--fw-muted);
+  background: var(--fw-panel-2);
+  border-color: var(--fw-border-2);
+}
+
+.fw-meta {
+  margin-top: 5px;
+  color: var(--fw-muted);
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.fw-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fw-btn {
+  font: inherit;
+  font-weight: 600;
+  color: var(--fw-text);
+  background: var(--fw-panel-2);
+  border: 1px solid var(--fw-border-2);
+  border-radius: 9px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
+}
+
+.fw-btn:hover:not(:disabled) {
+  background: #222a34;
+  border-color: var(--fw-accent);
+}
+
+.fw-btn.primary {
+  background: linear-gradient(180deg, var(--fw-accent), var(--fw-accent-2));
+  border-color: transparent;
+  color: #06121f;
+}
+
+.fw-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  background: linear-gradient(180deg, var(--fw-accent), var(--fw-accent-2));
+}
+
+.fw-btn.danger {
+  color: var(--fw-error);
+  border-color: rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+.fw-btn.danger:hover:not(:disabled) {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: var(--fw-error);
+}
+
+.fw-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fw-notice {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1px solid;
+}
+
+.fw-notice.warn {
+  color: var(--fw-warn);
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.fw-notice.error {
+  color: var(--fw-error);
+  border-color: rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+.fw-phase {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fw-muted);
+  font-size: 13px;
+}
+
+.fw-phase::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fw-accent);
+  animation: fw-pulse 1.1s ease-in-out infinite;
+}
+
+.fw-log {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--fw-bg);
+  border: 1px solid var(--fw-border-2);
+  border-radius: 10px;
+  color: var(--fw-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.fw-hint {
+  margin: 4px 0 12px;
+  color: var(--fw-muted);
+  font-size: 12.5px;
+}
+
+.fw-targets {
+  display: grid;
+  gap: 8px;
+}
+
+.fw-target {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--fw-panel-2);
+  border: 1px solid var(--fw-border-2);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fw-target[data-state='waiting'],
+.fw-target[data-state='detected'],
+.fw-target[data-state='working'] {
+  border-color: var(--fw-accent);
+  box-shadow: 0 0 0 1px rgba(108, 178, 255, 0.35);
+}
+
+.fw-target[data-state='timeout'],
+.fw-target[data-state='failed'] {
+  border-color: rgba(251, 113, 133, 0.6);
+}
+
+.fw-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fw-faint);
+  transition: background 0.15s ease;
+}
+
+.fw-target[data-state='waiting'] .fw-dot,
+.fw-target[data-state='detected'] .fw-dot,
+.fw-target[data-state='working'] .fw-dot {
+  background: var(--fw-accent);
+  animation: fw-pulse 1.1s ease-in-out infinite;
+}
+
+.fw-target[data-state='done'] .fw-dot {
+  background: var(--fw-ok);
+}
+
+.fw-target[data-state='timeout'] .fw-dot,
+.fw-target[data-state='failed'] .fw-dot {
+  background: var(--fw-error);
+}
+
+.fw-target-body {
+  min-width: 0;
+}
+
+.fw-target-name {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.fw-method {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--fw-border-2);
+  color: var(--fw-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fw-target-note {
+  color: var(--fw-muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.fw-target[data-state='waiting'] .fw-target-note {
+  color: var(--fw-accent);
+  font-weight: 600;
+}
+
+.fw-target-status {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--fw-muted);
+}
+
+.fw-target-status.waiting {
+  color: var(--fw-accent);
+}
+
+.fw-target-status.detected,
+.fw-target-status.working {
+  color: var(--fw-text);
+}
+
+.fw-target-status.done {
+  color: var(--fw-ok);
+}
+
+.fw-target-status.timeout,
+.fw-target-status.failed {
+  color: var(--fw-error);
+}
+
+.fw-recovery {
+  margin-top: 14px;
+  color: var(--fw-muted);
+}
+
+.fw-recovery summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fw-muted);
+}
+
+.fw-recovery[open] summary {
+  margin-bottom: 8px;
+}
+
+.fw-test-input {
+  width: 100%;
+  font: inherit;
+  color: var(--fw-text);
+  background: var(--fw-bg);
+  border: 1px solid var(--fw-border-2);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.fw-test-input:focus {
+  outline: none;
+  border-color: var(--fw-accent);
+}
+
+.fw-checks {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.fw-checks li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--fw-muted);
+  font-size: 13px;
+  transition: color 0.15s ease;
+}
+
+.fw-checks li::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fw-border-2);
+  flex: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.fw-checks li.ok {
+  color: var(--fw-text);
+}
+
+.fw-checks li.ok::before {
+  background: var(--fw-ok);
+  border-color: var(--fw-ok);
+}
+
+@keyframes fw-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-dot,
+  .fw-phase::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .fw-card {
+    padding: 14px;
+  }
+
+  .fw-target {
+    grid-template-columns: auto 1fr;
+  }
+
+  .fw-target .fw-btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* The Corne editor hosts the panel in a dialog. */
+.fw-modal {
+  width: min(820px, 100%);
+}
+
+.fw-modal .dlg-head {
+  margin-bottom: 12px;
+}

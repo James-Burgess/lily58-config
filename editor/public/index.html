@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lily58</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="/shared/firmware.css" />
+    <link rel="stylesheet" href="/shared/theme.css" />
   </head>
   <body>
     <div class="app">
@@ -22,6 +24,9 @@
           </button>
           <button class="nav-item" data-view="layout">
             <span class="nav-icon">▦</span> Layout
+          </button>
+          <button class="nav-item" data-view="firmware">
+            <span class="nav-icon">⇩</span> Firmware
           </button>
         </nav>
         <div class="sidebar-foot" id="sidebar-foot"></div>
@@ -61,7 +66,7 @@
           <section id="view-conf" class="view" hidden>
             <div class="panel">
               <div id="settings-list" class="settings-list"></div>
-              <h3 class="raw-heading">Raw <code id="conf-raw-path">settings</code></h3>
+              <h2 class="raw-heading">Raw <code id="conf-raw-path">settings</code></h2>
               <textarea id="conf-raw" class="raw" spellcheck="false"></textarea>
             </div>
           </section>
@@ -72,6 +77,8 @@
               <textarea id="layout-raw" class="raw" spellcheck="false"></textarea>
             </div>
           </section>
+
+          <section id="view-firmware" class="view" hidden></section>
         </main>
 
         <div id="status" class="status"></div>

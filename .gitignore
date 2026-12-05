@@ -1,4 +1,7 @@
 # build artifacts / caches (never tracked)
 .build/
 .cache/
+.venv/
+__pycache__/
+*.pyc
 .DS_Store

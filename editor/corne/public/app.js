@@ -234,9 +234,27 @@ async function save() {
     savedSnapshot = text
     render()
     $('#status').textContent = 'saved ✓'
+    document.dispatchEvent(new CustomEvent('keys:saved'))
     setTimeout(() => { if (serializeKeymap(parsed) === savedSnapshot) $('#status').textContent = '' }, 1500)
   } else {
     $('#status').textContent = 'save failed: ' + (data.error || '?')
+  }
+}
+
+// ---------- firmware ----------
+// The Build / Flash panel is shared with the Lily58 editor. It loads the first
+// time the button is pressed and refreshes after every save (`keys:saved`).
+let firmwarePanel = null
+
+function openFirmware() {
+  $('#firmware-modal').classList.remove('hidden')
+  if (!firmwarePanel) {
+    firmwarePanel = import('/shared/firmware.mjs')
+      .then(m => m.mountFirmware($('#firmware-mount'), { slug: CONFIG }))
+      .catch(err => {
+        firmwarePanel = null
+        $('#status').textContent = 'firmware panel failed: ' + err.message
+      })
   }
 }
 
@@ -246,6 +264,9 @@ window.addEventListener('DOMContentLoaded', () => {
   $('#undo').onclick = () => { if (historyIndex > 0) { historyIndex--; applyHistory() } }
   $('#redo').onclick = () => { if (historyIndex < history.length - 1) { historyIndex++; applyHistory() } }
   $('#modal').onclick = (e) => { if (e.target === $('#modal')) closeDialog() }
+  $('#firmware-btn').onclick = openFirmware
+  $('#firmware-close').onclick = () => $('#firmware-modal').classList.add('hidden')
+  $('#firmware-modal').onclick = (e) => { if (e.target === $('#firmware-modal')) $('#firmware-modal').classList.add('hidden') }
 
   document.addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey
@@ -266,4 +287,5 @@ async function boot() {
   }
   if (!CONFIG) throw new Error('no Corne configs in config/corne/')
   await load()
+  if (new URLSearchParams(location.search).get('view') === 'firmware') openFirmware()
 }

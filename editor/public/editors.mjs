@@ -380,6 +380,7 @@ export function openHelp() {
       helpCard('Behaviors', 'Beyond &kp, you get hold-tap (<code>&lt</code>, <code>&mt</code>), layers (<code>&mo</code>, <code>&to</code>, <code>&tog</code>, <code>&sl</code>), one-shot <code>&sk</code>, Caps Word, key repeat, Bluetooth, RGB, mouse, and more.'),
       helpCard('Encoder', 'Use the row under each layer to set the clockwise and counter-clockwise actions.'),
       helpCard('Settings', 'Toggle common ZMK options or edit the raw <code>.conf</code> directly.'),
+      helpCard('Firmware', 'The <b>Firmware</b> view builds what you see and walks you through flashing it, one half at a time. It knows whether the firmware is older than your edits.'),
       helpCard('Layers', 'Use <b>+ Add layer</b> to append a transparent layer and <b>✕</b> on a layer to remove it.'),
       helpCard('Save & undo', 'One Save writes all three files. <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo and redo.')),
     h('div', { class: 'row' },

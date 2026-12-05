@@ -72,7 +72,7 @@ const state = {
   conf: { text: '', saved: '' },
   layout: { text: '', saved: '' },
   dirty: false,
-  view: 'keymap',
+  view: new URLSearchParams(location.search).get('view') || 'keymap',
 }
 
 const els = {
@@ -92,6 +92,7 @@ const els = {
     keymap: document.getElementById('view-keymap'),
     conf: document.getElementById('view-conf'),
     layout: document.getElementById('view-layout'),
+    firmware: document.getElementById('view-firmware'),
   },
   navItems: document.querySelectorAll('.nav-item'),
 }
@@ -210,6 +211,26 @@ function render() {
   renderLayout()
   syncNav()
   updateDirty()
+  if (state.view === 'firmware') showFirmware()
+}
+
+/* ------------------------------------------------------------------ firmware */
+
+// The Build / Flash panel lives in a module shared with the Corne editor. It
+// is loaded the first time its view is opened, then kept up to date by
+// `keys:saved` (fired after every save, since a save can make firmware stale).
+let firmwarePanel = null // a promise that settles once the panel is mounted
+
+function showFirmware() {
+  if (!firmwarePanel) {
+    firmwarePanel = import('/shared/firmware.mjs')
+      .then(m => m.mountFirmware(els.views.firmware, { slug: CONFIG }))
+      .catch(err => {
+        firmwarePanel = null
+        setStatus('Firmware panel failed: ' + err.message, 'error')
+      })
+  }
+  return firmwarePanel
 }
 
 function syncNav() {
@@ -219,7 +240,7 @@ function syncNav() {
     b.hidden = !ok
     b.classList.toggle('active', ok && b.dataset.view === state.view)
   })
-  const titles = { keymap: 'Keymap', conf: 'Settings', layout: 'Layout' }
+  const titles = { keymap: 'Keymap', conf: 'Settings', layout: 'Layout', firmware: 'Firmware' }
   els.viewTitle.textContent = titles[state.view] || 'Keymap'
   for (const [k, el] of Object.entries(els.views)) el.hidden = k !== state.view
 }
@@ -540,6 +561,7 @@ async function save() {
   future = []
   updateDirty()
   setStatus('Saved ✓', 'ok')
+  document.dispatchEvent(new CustomEvent('keys:saved'))
 }
 
 /* ------------------------------------------------------------------ init */
@@ -613,6 +635,7 @@ async function boot() {
 
   available.clear()
   for (const name of Object.keys(config.files)) available.add(name)
+  available.add('firmware')
 
   document.title = config.title
   document.getElementById('sidebar-foot').textContent = 'Editing ' + config.dir

@@ -5,53 +5,65 @@ This repo manages two split keyboards across three layers:
 | Layer | Purpose | Where |
 |---|---|---|
 | **manage** | keymaps + board config (source of truth) | `config/` |
-| **build** | fetch toolchains, compile firmware | `build/` |
-| **flash** | write firmware to the boards | `flash/` |
+| **build** | fetch toolchains, compile firmware | `keys/build.py` + `docker/` |
+| **flash** | write firmware to the boards | `keys/flash.py` + `keys/detect.py` |
 
-### Repo layout
+`keys/` is one Python package that owns all three layers and serves the web
+editor. Every action is a plain function called by both the CLI and the API
+(`python3 -m keys …`), so there is one flow to read.
+
+## Layout
 
 ```
-.
-├── config/                    # LAYER 1 — manage (source of truth)
-│   ├── lily58/                #   Lily58 keymap variants (ZMK)
-│   │   ├── v1/
-│   │   │   ├── lily58.keymap
-│   │   │   ├── lily58.conf
-│   │   │   ├── lily58.json
-│   │   │   └── west.yml       #   pins the ZMK version
-│   │   └── v2/
-│   │       ├── lily58.keymap
-│   │       ├── lily58.conf
-│   │       ├── lily58.json
-│   │       └── west.yaml
-│   └── corne/                 #   Corne keymap variants (QMK)
-│       └── v1/
-│           ├── keymap.c
-│           ├── config.h
-│           ├── rules.mk
-│           └── dev_files/     #   old JSON exports + artwork
-├── build/                     # LAYER 2 — build
-│   ├── build.sh               #   orchestrator (corne | lily58 | all)
-│   ├── corne.sh               #   fetch QMK upstream + overlay keymap + compile
-│   ├── lily58.sh              #   one-command Docker ZMK build
-│   └── docker-build.sh        #   west build matrix driver (in-container)
-├── flash/                     # LAYER 3 — flash
-│   ├── corne.sh               #   DFU (Elite-C) + Caterina (Pro Micro)
-│   └── lily58.py              #   guided ZMK UF2 flasher
-├── editor/                    # unified local editor (Lily58 ZMK + Corne QMK)
-│   ├── server.mjs
-│   ├── configs.mjs
-│   ├── landing.html
-│   ├── public/                #   Lily58 editor frontend
-│   ├── corne/                 #   Corne editor frontend + legacy server
-│   └── test/
-├── docs/                      # troubleshooting notes
-├── assets/                    # board photo + keymap diagrams
-├── Dockerfile                 # offline ZMK builder
-├── docker-compose.yml         # mounts config/ + build cache
-├── build.yaml                 # ZMK board+shield matrix
-├── .build/                    # generated firmware output
-├── .cache/                    # cached upstream sources
-├── README.md
-└── AGENTS.md
+config/                    LAYER 1 — manage (source of truth)
+  lily58/west.yml          ZMK version for the board (per board, not per variant)
+  lily58/_template/        optional shared defaults for Lily58 variants
+  lily58/<variant>/        one Lily58 keymap (.keymap, optional .conf/.json)
+  corne/<variant>/         one Corne keymap (keymap.c)
+
+keys/                      the backend (Python, no build step)
+  boards.py                board registry: targets, firmware type, editor mount
+  configs.py               discover variants from config/
+  build.py                 compile firmware (ZMK in Docker, QMK from upstream)
+  flash.py                 flash a board, one target at a time
+  detect.py                macOS USB / drive / serial detection
+  firmware.py              .build/firmware manifest + stale check
+  jobs.py                  long-running job with streamed events (SSE / CLI)
+  status.py                connected hardware + firmware state
+  web.py                   FastAPI server + static editor
+  console.py               CLI output for job events
+
+docker/                    ZMK toolchain image (one per ZMK board)
+  Dockerfile
+  zmk-build.py             container entrypoint
+
+editor/                    web clients (static, no build step)
+  landing.html
+  shared/                  firmware panel used by both editors
+  public/                  Lily58 (ZMK) editor
+  corne/public/            Corne (QMK) editor
+  test/                    keymap parser tests
+
+.build/firmware/           built images, <board>/<variant>/ + manifest.json
+.cache/qmk/                cached upstream QMK checkout
 ```
+
+## Commands
+
+```
+make serve                         # web editor on http://127.0.0.1:8787
+make status                        # what is connected, what is built
+make test                          # parser tests + python tests
+
+python3 -m keys configs
+python3 -m keys build lily58-v2
+python3 -m keys flash lily58-v2
+```
+
+## Extending
+
+- **New keymap variant:** add `config/<board>/<name>/` with a keymap file.
+- **New ZMK board:** add a `Board` in `keys/boards.py` and a `config/<board>/west.yml`.
+- **A board's own ZMK shield (future PCB):** keep the shield sources under
+  `config/<board>/zmk/` and mount them into the container as
+  `-DZMK_EXTRA_MODULES` (extend `Zmk` / `docker/zmk-build.py`).

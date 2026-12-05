@@ -103,7 +103,8 @@ main { padding: 20px; overflow: auto; }
 .key.k-no      { background: #dfe1e6; color: #aab; }
 
 /* ---------- modal ---------- */
-#modal {
+#modal,
+#firmware-modal {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,.55);
@@ -113,7 +114,8 @@ main { padding: 20px; overflow: auto; }
   z-index: 100;
   padding: 20px;
 }
-#modal.hidden { display: none; }
+#modal.hidden,
+#firmware-modal.hidden { display: none; }
 
 .modal-card {
   background: var(--panel);
