@@ -75,10 +75,29 @@ function innerOffsets(bodyStart, m) {
 // where innerStart/innerEnd are absolute offsets of the text between < and >.
 export function parseKeymap(text) {
   const layers = []
+
+  // Find the `keymap { … }` node first. Only blocks inside it are layers —
+  // `combos`, `behaviors` and `macros` nodes also contain `bindings = <…>` but
+  // must never be edited as layers.
+  let kmStart = -1
+  let kmEnd = -1
+  const kmRe = /\bkeymap\s*\{/g
+  let k
+  while ((k = kmRe.exec(text))) {
+    const open = k.index + k[0].length - 1
+    const close = matchBrace(text, open)
+    if (close < 0) continue
+    kmStart = open + 1
+    kmEnd = close
+    break
+  }
+  if (kmStart < 0) return []
+
   const idRe = /([A-Za-z_][A-Za-z0-9_]*)\s*\{/g
   let m
   while ((m = idRe.exec(text))) {
     const open = m.index + m[0].length - 1
+    if (open < kmStart || open >= kmEnd) continue // outside the keymap node
     const close = matchBrace(text, open)
     if (close < 0) continue
     const bodyStart = open + 1

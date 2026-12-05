@@ -3,6 +3,10 @@ import { labelFor, kind, layerLabel, COMMON_KEYCODES } from './keys.mjs'
 import { h, initTooltips, selectInput } from './ui.mjs'
 import { openKeyEditor, openKeycodeEditor, openHelp } from './editors.mjs'
 
+// Which named config this editor is editing (?config=slug), default "jim".
+const CONFIG = new URLSearchParams(location.search).get('config') || 'lily-jim'
+const API = (name) => `/api/${name}?config=${CONFIG}`
+
 /* ------------------------------------------------------------------ board
  * Physical key positions extracted from assets/keymap.svg (the staggered
  * Lily58 shape). The array order matches the ZMK `bindings` order 1:1.
@@ -78,6 +82,7 @@ const els = {
   viewTitle: document.getElementById('view-title'),
   dirtyDot: document.getElementById('dirty-dot'),
   keycodes: document.getElementById('keycodes'),
+  inspector: document.getElementById('inspector'),
   views: {
     keymap: document.getElementById('view-keymap'),
     conf: document.getElementById('view-conf'),
@@ -168,9 +173,9 @@ function redo() {
 async function load() {
   setStatus('Loading…')
   const [km, cf, lay] = await Promise.all([
-    fetch('/api/keymap').then(r => r.json()),
-    fetch('/api/conf').then(r => r.json()),
-    fetch('/api/layout').then(r => r.json()),
+    fetch(API('keymap')).then(r => r.json()),
+    fetch(API('conf')).then(r => r.json()),
+    fetch(API('layout')).then(r => r.json()),
   ])
   state.keymap.text = km.text
   state.keymap.saved = km.text
@@ -363,14 +368,20 @@ function renderLayout() {
 
 /* ------------------------------------------------------------------ editors */
 
+let closeKeyEditor = null
+
 function editKey(li, ki) {
   const layer = state.keymap.layers[li]
   const binding = layer.bindings.bindings[ki]
-  openKeyEditor({
+  closeKeyEditor?.()
+  highlightEditingKey(null)
+  highlightEditingKey({ li, ki })
+  closeKeyEditor = openKeyEditor({
     title: layerLabel(layer, li),
     subtitle: 'key ' + (ki + 1),
     binding,
     layers: state.keymap.layers,
+    panel: els.inspector,
     onApply: b => {
       pushHistory()
       binding.behavior = b.behavior
@@ -379,7 +390,17 @@ function editKey(li, ki) {
       renderKeymap()
       setStatus(`Edited ${layerLabel(layer, li)} key ${ki + 1}`, 'ok')
     },
+    onClose: () => highlightEditingKey(null),
   })
+}
+
+// Light up the key currently being edited in the inspector.
+function highlightEditingKey(target) {
+  document.querySelectorAll('.key.editing').forEach(k => k.classList.remove('editing'))
+  if (!target) return
+  const block = els.keymap.children[target.li]
+  const key = block?.querySelector(`.key[data-ki="${target.ki}"]`)
+  key?.classList.add('editing')
 }
 
 function editEncoder(li, idx) {
@@ -479,7 +500,7 @@ async function save() {
   setStatus('Saving…')
   const results = await Promise.all(
     payloads.map(async p => {
-      const r = await fetch('/api/' + p.name, {
+      const r = await fetch(API(p.name), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: p.text }),

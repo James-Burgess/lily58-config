@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lily58</title>
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="app">
@@ -47,8 +47,12 @@
               <span class="legend-item" data-tip="Modifier keys (shift, ctrl, alt, gui)"><i class="sw sw-mod"></i>Modifier</span>
               <span class="legend-item" data-tip="Arrows, home/end, page up/down"><i class="sw sw-nav"></i>Navigation</span>
               <span class="legend-item" data-tip="Momentary or layer-tap keys"><i class="sw sw-layer"></i>Layer</span>
+              <span class="legend-item" data-tip="Mod-tap and one-shot modifiers"><i class="sw sw-holdtap"></i>Hold-tap</span>
+              <span class="legend-item" data-tip="Caps Word, key repeat, grave-escape"><i class="sw sw-word"></i>Built-ins</span>
               <span class="legend-item" data-tip="Bluetooth profile keys"><i class="sw sw-bt"></i>Bluetooth</span>
               <span class="legend-item" data-tip="External power / battery cutoff"><i class="sw sw-power"></i>Power</span>
+              <span class="legend-item" data-tip="RGB underglow / backlight"><i class="sw sw-light"></i>Lighting</span>
+              <span class="legend-item" data-tip="Mouse move, scroll, click"><i class="sw sw-mouse"></i>Mouse</span>
               <span class="legend-item" data-tip="Transparent, no-op, reset or bootloader"><i class="sw sw-trans"></i>System</span>
             </div>
             <div id="keymap"></div>
@@ -72,9 +76,11 @@
 
         <div id="status" class="status"></div>
       </div>
+
+      <aside class="inspector" id="inspector" hidden></aside>
     </div>
 
     <datalist id="keycodes"></datalist>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

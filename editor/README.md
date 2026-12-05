@@ -1,7 +1,7 @@
-# Lily58 editor (local, standalone)
+# Keymap editor (unified, local, standalone)
 
-A tiny, dependency-free editor for this repo's ZMK config. No GitHub, no
-internet, no build step — just Node (18+).
+One dependency-free editor server for **both** boards. No GitHub, no internet, no
+build step — just Node (18+).
 
 ## Run
 
@@ -11,53 +11,71 @@ node editor/server.mjs
 
 Then open **http://127.0.0.1:8787**.
 
-## Views
+## Named configs
 
-- **Keymap** — every layer at once, drawn with the real staggered Lily58 shape
-  (positions from `assets/keymap.svg`). Click a key to edit its binding; keycaps
-  show the shifted symbol for `&kp` keys. Color-coded by behavior, with a legend.
-  Each layer header has a **✕** to remove the layer; **+ Add layer** at the bottom
-  appends a new (transparent) layer.
-- **Encoder** — the row under each layer edits `sensor-bindings`: behavior plus
-  the clockwise / counter-clockwise keycodes.
-- **Settings** — `config/lily58.conf`, with toggles for the OLED display, encoder,
-  sleep, pointing, HID indicators and Bluetooth TX power, numeric idle/sleep
-  timeouts, plus a raw editor for any other Kconfig.
-- **Layout** — `config/lily58.json`, raw.
+The landing page lists every named keymap config in `config/`, each routed to
+the right board editor:
 
-A single **Save** writes all three files. `Ctrl`/`Cmd` + `Z` and
-`Ctrl`/`Cmd` + `Shift` + `Z` undo and redo. The `?` button opens a quick guide.
+| Config | Board | Firmware | File |
+|---|---|---|---|
+| `jim — Lily58` | Lily58 | ZMK | `config/lily58.keymap` |
+| `deepseek — Lily58` | Lily58 | ZMK | `config/lily58.deepseek.keymap` |
+| `jim — Corne` | Corne | QMK | `config/corne/keymap.c` |
+
+The list is defined in `editor/configs.mjs`. Add a keymap file and a
+`configs.mjs` entry to make it editable — no frontend changes needed.
 
 ## Key editing
 
-The key dialog is a large, two-part view: a live keycap preview, a visual
-behavior picker (pills with a one-line description each), and structured
-parameters per behavior. For key press and layer-tap, a searchable keycap grid
-shows every key with its **Shift symbol in the corner** (e.g. `1` → `!`,
-`;` → `:`), so you can see what Shift produces before choosing. Hover any
-control for a plain-English tooltip.
+Clicking a key opens the **inspector** — a half-screen panel on the right (it
+replaces the old modal). It exposes the **entire ZMK stack**:
 
-## What it touches
+- **Every built-in behavior**, grouped and explained: key press, layer-tap,
+  mod-tap, momentary/to/toggle/sticky layers, one-shot sticky key, Caps Word,
+  key repeat, grave-escape, key toggle, Bluetooth, output select, external
+  power, soft off, bootloader/reset, RGB underglow, backlight, mouse
+  move/scroll/click, transparent, no-op, and a raw "custom" field.
+- **Every canonical keycode**, grouped and searchable — letters, numbers,
+  F1–F24, modifiers, editing/nav, all punctuation, keypad, media/consumer,
+  system, and mouse codes. Each keycap shows its main symbol, its Shift symbol
+  in the corner (toggleable), and the raw ZMK code underneath.
+- A live keycap preview and a plain-English explanation for the selected
+  behavior.
 
-Only the `bindings = <...>;` and `sensor-bindings = <...>;` regions of each layer
-block in the keymap. Includes, comments and the rest of the devicetree are
-preserved byte-for-byte.
+A plain number is just the number: pick `1`–`0` from the Numbers group and the
+key types the number (the corner `!` is only what *Shift* would produce, not
+part of the binding).
 
-## How it works
+## Routes
 
-| File | Role |
+| Route | Purpose |
 |---|---|
-| `server.mjs` | Zero-dep Node HTTP server. Serves `public/` and exposes read/write for `config/lily58.{keymap,conf,json}`. Binds to loopback only. |
-| `public/keymap.mjs` | Pure parse/serialize of the ZMK keymap (bindings + sensor-bindings, no DOM). |
-| `public/keys.mjs` | Key metadata & pure helpers: labels, the Shift map, keycode groups, behaviors, `labelFor`/`kind`. |
-| `public/ui.mjs` | `h()` hyperscript helper + reusable components (tooltips, overlays, the keycode keycap picker). |
-| `public/editors.mjs` | The key / encoder / help dialogs, built from `ui.mjs` components. |
-| `public/app.js` | App shell: board geometry, state, rendering, settings, save, undo. |
-| `public/index.html`, `public/style.css` | The UI. |
+| `/` | landing page — pick a config |
+| `/lily/?config=<slug>` | Lily58 (ZMK) editor — keymap / encoder / settings / layout |
+| `/corne/?config=<slug>` | Corne (QMK) editor — keymap |
+| `GET /api/configs` | list of named configs |
+| `GET/POST /api/{keymap,conf,layout}?config=<slug>` | read/write one config's file |
+
+## Structure
+
+```
+editor/
+├── server.mjs        # unified HTTP server (landing + both editors + API)
+├── configs.mjs       # named-config registry + write guards
+├── landing.html      # config picker
+├── public/           # Lily58 (ZMK) editor UI
+└── corne/public/     # Corne (QMK) editor UI
+```
 
 ## Notes
 
-- `PORT` env var overrides the default `8787`; `HOST` overrides `127.0.0.1`.
-- After saving, review `git diff config/` before committing.
-- The editor does not cover `behaviors.dtsi` (macros/combos) — edit those in the
-  raw keymap via git if needed.
+- `PORT` env var overrides `8787`; `HOST` overrides `127.0.0.1`.
+- The Lily58 `deepseek` variant shares `lily58.conf` / `lily58.json` with `jim`
+  (those are board-level settings, not keymap-level) — so editing "Settings" or
+  "Layout" in either lily config touches the same files.
+- After saving, review `git diff config/` before committing. The Lily58 editors
+  do not cover `behaviors.dtsi`/macros/combos in `configs.mjs` — edit those in
+  the raw keymap if needed.
+- To **build/flash** a specific variant: `build/lily58.sh` builds whatever is in
+  `config/lily58.keymap`. To build the `deepseek` variant, copy it over that
+  path first (or wire a variant flag into the build — TODO).

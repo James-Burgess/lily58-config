@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Corne keymap editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <h1>Corne <span>keymap</span></h1>
+    <nav id="tabs"></nav>
+    <div class="spacer"></div>
+    <span id="status" class="status"></span>
+    <button id="undo" title="Undo (⌘Z)">↶</button>
+    <button id="redo" title="Redo (⇧⌘Z)">↷</button>
+    <button id="save" class="primary">Save</button>
+  </header>
+
+  <main>
+    <div id="board"></div>
+  </main>
+
+  <div id="modal" class="hidden">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

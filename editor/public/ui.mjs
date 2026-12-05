@@ -3,7 +3,7 @@
 // `h()` is the only DOM-building primitive; every component below is expressed
 // in terms of it so the markup and the wiring live in one place.
 
-import { keycapLabel, KEYCODE_GROUPS } from './keys.mjs'
+import { keycapLabel, KEYCODE_GROUPS, MODIFIER_KEYCODES } from './keys.mjs'
 
 /* ------------------------------------------------------------------ h() */
 
@@ -99,11 +99,16 @@ export function selectInput(options, value, onChange, className = 'param-input')
 
 /* ------------------------------------------------------------------ keycode picker */
 
-// Search field + a full keycap grid. Every keycap shows its main symbol with
-// its Shift symbol in the corner, so the "shift view" is always visible.
-export function keycodePicker(initial, onChange) {
+/* Search field + a full keycap grid. Every keycap shows its main symbol with
+ * its Shift symbol in the corner (optional), plus the raw ZMK code underneath,
+ * so the "shift view" and the exact identifier are both always visible.
+ *
+ * `opts.filter` may be a list of group names to restrict the grid (the mouse
+ * behaviors only accept their own code groups), or `opts.codes` an explicit
+ * code list. */
+export function keycodePicker(initial, onChange, opts = {}) {
   const wrap = h('div', { class: 'kc' },
-    dlgLabel('Keycode', 'Type to search, or tap a keycap. The corner symbol is what Shift produces.'))
+    dlgLabel('Keycode', 'Type to search, or tap a keycap. The corner symbol is what Shift produces; the key itself types its main symbol.'))
 
   const inp = h('input', {
     class: 'param-input',
@@ -115,6 +120,11 @@ export function keycodePicker(initial, onChange) {
   })
   wrap.appendChild(inp)
 
+  const shiftToggle = h('label', { class: 'shift-toggle' },
+    h('input', { type: 'checkbox', checked: true }),
+    h('span', { text: 'Show Shift legend' }))
+  wrap.appendChild(shiftToggle)
+
   const hint = h('div', { class: 'shift-hint' })
   wrap.appendChild(hint)
 
@@ -123,6 +133,18 @@ export function keycodePicker(initial, onChange) {
 
   let selected = initial || ''
   let query = '' // separate from `selected`; only drives filtering
+  let showShift = true
+
+  shiftToggle.querySelector('input').addEventListener('change', e => {
+    showShift = e.target.checked
+    renderCaps()
+  })
+
+  const groups = opts.filter
+    ? KEYCODE_GROUPS.filter(g => opts.filter.includes(g.name))
+    : opts.codes
+      ? [{ name: '', hint: '', codes: opts.codes }]
+      : KEYCODE_GROUPS
 
   const syncHint = () => {
     const s = keycapLabel(selected).shift
@@ -137,7 +159,7 @@ export function keycodePicker(initial, onChange) {
       !q || code.toLowerCase().includes(q) || main.toLowerCase().includes(q) || shift.toLowerCase().includes(q)
 
     let shown = 0
-    for (const group of KEYCODE_GROUPS) {
+    for (const group of groups) {
       const row = h('div', { class: 'keycap-row' })
       for (const code of group.codes) {
         const { main, shift } = keycapLabel(code)
@@ -147,13 +169,17 @@ export function keycodePicker(initial, onChange) {
           type: 'button',
           class: 'keycap' + (code === selected ? ' selected' : ''),
           tip: `${code} — press “${main}”${shift ? ` · Shift “${shift}”` : ''}`,
+          onclick: () => pick(code),
         },
-          shift ? h('span', { class: 'keycap-shift', text: shift }) : null,
-          h('span', { class: 'keycap-main', text: main })))
+          shift && showShift ? h('span', { class: 'keycap-shift', text: shift }) : null,
+          h('span', { class: 'keycap-main', text: main }),
+          h('span', { class: 'keycap-code', text: code })))
       }
       if (row.childElementCount) {
         grid.appendChild(h('div', { class: 'keycap-group' },
-          h('span', { class: 'keycap-label', text: group.name }), row))
+          group.name ? h('span', { class: 'keycap-label', text: group.name }) : null,
+          group.hint ? h('p', { class: 'keycap-hint', text: group.hint }) : null,
+          row))
       }
     }
     if (!shown) grid.appendChild(h('div', { class: 'keycap-empty', text: 'No matching keys' }))
@@ -187,4 +213,10 @@ export function keycodePicker(initial, onChange) {
     focus() { inp.focus() },
     pick,
   }
+}
+
+/* A compact dropdown of the eight modifiers, for &sk / &mt first argument. */
+const MOD_NAMES = { LSHFT: 'Left Shift', RSHFT: 'Right Shift', LCTRL: 'Left Ctrl', RCTRL: 'Right Ctrl', LALT: 'Left Alt', RALT: 'Right Alt', LGUI: 'Left Gui', RGUI: 'Right Gui' }
+export function modifierSelect(value, onChange) {
+  return selectInput(MODIFIER_KEYCODES.map(m => [m, MOD_NAMES[m] || m]), value, onChange)
 }
