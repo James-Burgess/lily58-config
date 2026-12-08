@@ -5,6 +5,7 @@
 
 import { h, makeOverlay, wireClose, dlgLabel, selectInput, keycodePicker, modifierSelect } from './ui.mjs'
 import { openHelp as sharedHelp } from '/shared/ui.mjs'
+import { inspectorFrame, pills } from '/shared/inspector.mjs'
 import { BEHAVIORS, BEHAVIOR_GROUPS, behaviorsIn, labelFor, kind, layerLabel, BT_OPTIONS, POWER_OPTIONS, OUT_OPTIONS, RGB_OPTIONS, BL_OPTIONS } from './keys.mjs'
 import { rawFor } from './keymap.mjs'
 
@@ -69,234 +70,167 @@ function fillCap(cap, b, nameFn) {
 
 /* ------------------------------------------------------------------ key editor (panel) */
 
+// Behaviors are grouped into a handful of tabs so nothing needs scrolling past.
+const TABS = [
+  { id: 'keys', label: 'Keys', groups: ['Typing'] },
+  { id: 'layers', label: 'Layers', groups: ['Layers'] },
+  { id: 'holdtap', label: 'Hold-tap', groups: ['Hold-tap', 'One-shot'] },
+  { id: 'system', label: 'System', groups: ['Built-ins', 'Wireless', 'Power / reset', 'Misc'] },
+  { id: 'extras', label: 'RGB & mouse', groups: ['Lighting', 'Mouse'] },
+  { id: 'custom', label: 'Custom', groups: ['Custom'] },
+]
+const tabOf = def => (TABS.find(t => t.groups.includes(def.group)) || TABS[0]).id
+const defsOf = tab => tab.groups.flatMap(behaviorsIn)
+
+const DEFAULTS = {
+  keycode: [''], layer: ['1'], layerKey: ['1', ''], modKey: ['LSHFT', ''],
+  mod: ['LSHFT'], bt: ['BT_SEL', '0'], power: ['EP_ON'], out: ['OUT_USB'],
+  rgb: ['RGB_TOG'], bl: ['BL_ON'], none: [], raw: [],
+}
+
+const MOD_LABELS = { LSHFT: 'L Shift', RSHFT: 'R Shift', LCTRL: 'L Ctrl', RCTRL: 'R Ctrl', LALT: 'L Alt', RALT: 'R Alt', LGUI: 'L Gui', RGUI: 'R Gui' }
+const MODS = Object.entries(MOD_LABELS)
+
+// Single-choice pills for a list of [value, label] options.
+const choice = (options, value, onPick) =>
+  pills(options.map(([id, label]) => ({ id, label })), value, it => onPick(it.id))
+
+/* Every choice applies straight away through `onApply`; the binding object is
+ * kept in sync by the caller, and the preview mirrors it. */
 export function openKeyEditor({ title, subtitle, binding, layers, panel, onApply, onClose }) {
   const nameFn = n => layerLabel(layers[n], n)
-  const current = { behavior: binding.behavior, params: [...binding.params], raw: rawFor(binding) }
-  let closed = false
+  const customDef = BEHAVIORS.find(x => x.v === '__custom__')
+  let def = BEHAVIORS.find(x => x.v === binding.behavior) || customDef
+  const draft = { params: [...binding.params], raw: rawFor(binding) }
 
-  panel.replaceChildren()
-  panel.hidden = false
-
-  /* ---- chrome ---- */
-  const head = h('div', { class: 'insp-head' },
-    h('div', { class: 'insp-title' },
-      h('h3', { text: title }),
-      h('span', { class: 'insp-sub', text: subtitle })),
-    h('button', { type: 'button', class: 'insp-close', text: '✕', title: 'Close (Esc)', 'aria-label': 'Close' }))
-
-  const pvCap = h('div', { class: 'preview-cap', id: 'pv-cap' })
-  const pvBeh = h('div', { class: 'preview-beh' })
-  const pvRaw = h('code', { class: 'preview-raw' })
-  const preview = h('div', { class: 'insp-preview' },
-    pvCap,
-    h('div', { class: 'preview-meta' }, pvBeh, pvRaw))
-
-  const behList = h('div', { class: 'beh-list' })
-  const paramsArea = h('div', { id: 'params-area' })
-  const paramTip = h('div', { class: 'param-tip' })
-  const errorEl = h('div', { class: 'dlg-error', hidden: true })
-
-  const footer = h('div', { class: 'insp-foot' },
-    errorEl,
-    h('div', { class: 'row' },
-      h('button', { id: 'ed-cancel', type: 'button', text: 'Cancel' }),
-      h('button', { id: 'ed-apply', type: 'button', class: 'primary', text: 'Apply' })))
-
-  panel.append(
-    head, preview,
-    h('div', { class: 'dlg-label-row' },
-      h('span', { class: 'dlg-label', text: 'Behavior' }),
-      h('span', { class: 'dlg-hint', text: '?', tip: 'What this key does when pressed or held. Pick a category, then a behavior — each explains itself below.' })),
-    behList,
-    h('div', { class: 'params-head', text: 'Parameters' }),
-    paramTip,
-    paramsArea,
-    footer)
-
-  /* ---- state ---- */
   const computeBinding = () => {
-    if (current.behavior === '__custom__') {
-      const toks = (current.raw || '').trim().split(/\s+/).filter(Boolean)
-      if (!toks.length) return null
-      return { behavior: toks[0], params: toks.slice(1) }
+    if (def.v === '__custom__') {
+      const toks = (draft.raw || '').trim().split(/\s+/).filter(Boolean)
+      return toks.length ? { behavior: toks[0], params: toks.slice(1) } : null
     }
-    return { behavior: current.behavior, params: current.params }
+    return { behavior: def.v, params: draft.params }
   }
 
-  const updatePreview = () => {
+  const refresh = () => {
+    const b = { behavior: binding.behavior, params: binding.params }
+    const { main, shift } = labelFor(b, nameFn)
+    frame.preview(
+      { kind: kind(b), main, shift },
+      { label: BEHAVIORS.find(x => x.v === b.behavior)?.name || b.behavior, raw: rawFor(b) })
+  }
+
+  const commit = () => {
     const b = computeBinding()
-    pvBeh.textContent = b ? (BEHAVIORS.find(x => x.v === b.behavior)?.name || b.behavior) : ''
-    pvRaw.textContent = b ? rawFor(b) : '—'
-    fillCap(pvCap, b || { behavior: '&none', params: [] }, nameFn)
+    if (validateBinding(b, def)) return
+    onApply(b)
+    refresh()
   }
 
-  /* ---- behavior list ---- */
-  let selectedDef = BEHAVIORS.find(x => x.v === binding.behavior) || BEHAVIORS[BEHAVIORS.length - 1]
+  /* ---- tabs ---- */
+  let tipEl
+  let paramsArea
 
-  const selectBehavior = def => {
-    selectedDef = def
-    behList.querySelectorAll('.beh-card').forEach(c => c.classList.toggle('selected', c.dataset.v === def.v))
-    errorEl.hidden = true
-    const prev = computeBinding()
-    current.behavior = def.v
-    const defaults = {
-      keycode: [''], layer: ['1'], layerKey: ['1', ''], modKey: ['LSHFT', ''],
-      mod: ['LSHFT'], bt: ['BT_SEL', '0'], power: ['EP_ON'], out: ['OUT_USB'],
-      rgb: ['RGB_TOG'], bl: ['BL_ON'], none: [], raw: [],
+  const choose = d => {
+    const prev = { behavior: binding.behavior, params: binding.params }
+    def = d
+    if (d.params === 'raw') draft.raw = rawFor(prev)
+    else draft.params = [...(DEFAULTS[d.params] || [])]
+    tipEl.textContent = d.tip
+    buildParams()
+    commit()
+  }
+
+  const renderTab = (id, body) => {
+    const tab = TABS.find(t => t.id === id)
+    const defs = defsOf(tab)
+    const inTab = defs.some(d => d.v === def.v)
+    if (defs.length > 1) {
+      body.appendChild(pills(
+        defs.map(d => ({ id: d.v, label: d.name, icon: d.icon, tip: d.tip })),
+        inTab ? def.v : null,
+        it => choose(defs.find(d => d.v === it.id))))
+    } else if (!inTab) {
+      // Single-behavior tab: prepare an empty draft; nothing changes until a choice is made.
+      def = defs[0]
+      draft.params = [...(DEFAULTS[def.params] || [])]
+      draft.raw = rawFor({ behavior: binding.behavior, params: binding.params })
     }
-    if (def.params === 'raw') current.raw = prev ? rawFor(prev) : ''
-    else current.params = [...(defaults[def.params] || [])]
-    paramTip.textContent = def.tip
-    buildParams(def)
-    updatePreview()
-  }
-
-  for (const group of BEHAVIOR_GROUPS) {
-    const cards = behaviorsIn(group).map(def => {
-      const card = h('button', {
-        type: 'button',
-        class: 'beh-card' + (def.v === selectedDef.v ? ' selected' : ''),
-        dataset: { v: def.v },
-        tip: def.tip,
-      },
-        h('span', { class: 'beh-card-icon', text: def.icon }),
-        h('span', { class: 'beh-card-body' },
-          h('span', { class: 'beh-card-name', text: def.name }),
-          h('span', { class: 'beh-card-desc', text: def.desc })))
-      card.addEventListener('click', () => selectBehavior(def))
-      return card
-    })
-    behList.appendChild(h('div', { class: 'beh-group' },
-      h('span', { class: 'beh-group-label', text: group }), ...cards))
+    tipEl = h('div', { class: 'param-tip', text: inTab || defs.length === 1 ? def.tip : 'Pick a behavior above.' })
+    paramsArea = h('div', { id: 'params-area' })
+    body.append(tipEl, paramsArea)
+    if (inTab || defs.length === 1) buildParams()
   }
 
   /* ---- parameter editors ---- */
   const layerOptions = () => layers.map((L, i) => [String(i), `${i} · ${layerLabel(L, i)}`])
 
-  const buildParams = def => {
+  const keyPick = (value, onSet, label = 'Keycode', tip) => {
+    const picker = keycodePicker(value, (v, source) => {
+      onSet(v)
+      if (source === 'pick') commit()
+    }, { filter: keycodeFilter(def.v) })
+    picker.input.addEventListener('change', commit)
+    return [dlgLabel(label, tip), picker.node]
+  }
+
+  const buildParams = () => {
     paramsArea.replaceChildren()
-    if (def.params === 'keycode') {
-      paramsArea.appendChild(keycodePicker(current.params[0] || '', v => {
-        current.params = [v]
-        updatePreview()
-      }, { filter: keycodeFilter(current.behavior) }).node)
-    } else if (def.params === 'layer') {
-      paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to.'))
-      paramsArea.appendChild(selectInput(layerOptions(), current.params[0] || '1', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'layerKey') {
-      paramsArea.appendChild(dlgLabel('Layer', 'The layer this key switches to while held.'))
-      paramsArea.appendChild(selectInput(layerOptions(), current.params[0] || '1', v => {
-        current.params = [v, current.params[1] || '']
-        updatePreview()
-      }))
-      paramsArea.appendChild(dlgLabel('Tap key', 'The key a quick tap types.'))
-      paramsArea.appendChild(keycodePicker(current.params[1] || '', v => {
-        current.params = [current.params[0] || '1', v]
-        updatePreview()
-      }).node)
-    } else if (def.params === 'modKey') {
-      paramsArea.appendChild(dlgLabel('Modifier (hold)', 'The modifier applied while this key is held.'))
-      paramsArea.appendChild(modifierSelect(current.params[0] || 'LSHFT', v => {
-        current.params = [v, current.params[1] || '']
-        updatePreview()
-      }))
-      paramsArea.appendChild(dlgLabel('Tap key', 'The key a quick tap types.'))
-      paramsArea.appendChild(keycodePicker(current.params[1] || '', v => {
-        current.params = [current.params[0] || 'LSHFT', v]
-        updatePreview()
-      }).node)
-    } else if (def.params === 'mod') {
-      paramsArea.appendChild(dlgLabel('Modifier', 'The one-shot modifier.'))
-      paramsArea.appendChild(modifierSelect(current.params[0] || 'LSHFT', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'bt') {
-      paramsArea.appendChild(dlgLabel('Profile', 'Which paired device slot to switch to, or clear the current one.'))
-      paramsArea.appendChild(selectInput(BT_OPTIONS, current.params.join(' ') || 'BT_SEL 0', v => {
-        current.params = v.split(' ')
-        updatePreview()
-      }))
-    } else if (def.params === 'power') {
-      paramsArea.appendChild(dlgLabel('Action', 'Turn external power on, off, or toggle it.'))
-      paramsArea.appendChild(selectInput(POWER_OPTIONS, current.params[0] || 'EP_ON', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'out') {
-      paramsArea.appendChild(dlgLabel('Output', 'Where keystrokes are sent.'))
-      paramsArea.appendChild(selectInput(OUT_OPTIONS, current.params[0] || 'OUT_USB', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'rgb') {
-      paramsArea.appendChild(dlgLabel('Command', 'The underglow command.'))
-      paramsArea.appendChild(selectInput(RGB_OPTIONS, current.params[0] || 'RGB_TOG', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'bl') {
-      paramsArea.appendChild(dlgLabel('Command', 'The backlight command.'))
-      paramsArea.appendChild(selectInput(BL_OPTIONS, current.params[0] || 'BL_ON', v => {
-        current.params = [v]
-        updatePreview()
-      }))
-    } else if (def.params === 'raw') {
-      paramsArea.appendChild(dlgLabel('Binding', 'A full ZMK binding, e.g. &mt LSHFT A, or a custom &macro / &td name.'))
-      const inp = h('input', { class: 'param-input', autocomplete: 'off', spellcheck: 'false', value: current.raw })
-      inp.addEventListener('input', () => {
-        current.raw = inp.value
-        updatePreview()
-      })
-      paramsArea.appendChild(inp)
-    } else {
-      paramsArea.appendChild(h('p', { class: 'param-none', text: 'No parameters — this behavior takes effect as-is.' }))
+    const add = (...n) => paramsArea.append(...n)
+    const set = (...p) => { draft.params = p; commit() }
+    const key = i => draft.params[i] || ''
+    switch (def.params) {
+      case 'keycode':
+        add(...keyPick(key(0), v => { draft.params = [v] }))
+        break
+      case 'layer':
+        add(dlgLabel('Layer', 'The layer this key switches to.'),
+          choice(layerOptions(), key(0) || '1', v => set(v)))
+        break
+      case 'layerKey':
+        add(dlgLabel('Layer', 'The layer this key switches to while held.'),
+          choice(layerOptions(), key(0) || '1', v => { draft.params = [v, key(1)]; commit() }),
+          ...keyPick(key(1), v => { draft.params = [key(0) || '1', v] }, 'Tap key', 'The key a quick tap types.'))
+        break
+      case 'modKey':
+        add(dlgLabel('Modifier (hold)', 'The modifier applied while this key is held.'),
+          choice(MODS, key(0) || 'LSHFT', v => { draft.params = [v, key(1)]; commit() }),
+          ...keyPick(key(1), v => { draft.params = [key(0) || 'LSHFT', v] }, 'Tap key', 'The key a quick tap types.'))
+        break
+      case 'mod':
+        add(dlgLabel('Modifier', 'The one-shot modifier.'),
+          choice(MODS, key(0) || 'LSHFT', v => set(v)))
+        break
+      case 'bt':
+        add(dlgLabel('Profile', 'Which paired device slot to switch to, or clear the current one.'),
+          choice(BT_OPTIONS, draft.params.join(' ') || 'BT_SEL 0', v => { draft.params = v.split(' '); commit() }))
+        break
+      case 'power':
+        add(dlgLabel('Action', 'Turn external power on, off, or toggle it.'), choice(POWER_OPTIONS, key(0) || 'EP_ON', v => set(v)))
+        break
+      case 'out':
+        add(dlgLabel('Output', 'Where keystrokes are sent.'), choice(OUT_OPTIONS, key(0) || 'OUT_USB', v => set(v)))
+        break
+      case 'rgb':
+        add(dlgLabel('Command', 'The underglow command.'), choice(RGB_OPTIONS, key(0) || 'RGB_TOG', v => set(v)))
+        break
+      case 'bl':
+        add(dlgLabel('Command', 'The backlight command.'), choice(BL_OPTIONS, key(0) || 'BL_ON', v => set(v)))
+        break
+      case 'raw': {
+        const inp = h('input', { class: 'param-input', autocomplete: 'off', spellcheck: 'false', value: draft.raw })
+        inp.addEventListener('input', () => { draft.raw = inp.value })
+        inp.addEventListener('change', commit)
+        add(dlgLabel('Binding', 'A full ZMK binding, e.g. &mt LSHFT A, or a custom &macro / &td name. Applies on Enter.'), inp)
+        break
+      }
+      default:
+        add(h('p', { class: 'param-none', text: 'No parameters — applied as soon as you pick it.' }))
     }
   }
 
-  /* ---- init ---- */
-  paramTip.textContent = selectedDef.tip
-  buildParams(selectedDef)
-  updatePreview()
-
-  /* ---- actions ---- */
-  const onKey = e => {
-    if (e.key === 'Escape') close()
-    if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') apply()
-  }
-
-  const close = () => {
-    if (closed) return
-    closed = true
-    document.removeEventListener('keydown', onKey)
-    panel.replaceChildren()
-    panel.hidden = true
-    onClose?.()
-  }
-
-  const apply = () => {
-    const b = computeBinding()
-    const err = validateBinding(b, selectedDef)
-    if (err) return showError(errorEl, err)
-    onApply(b)
-    close()
-  }
-
-  head.querySelector('.insp-close').addEventListener('click', close)
-  footer.querySelector('#ed-cancel').addEventListener('click', close)
-  footer.querySelector('#ed-apply').addEventListener('click', apply)
-  document.addEventListener('keydown', onKey)
-
-  const first = paramsArea.querySelector('input, select')
-  if (first) {
-    first.focus()
-    if (first.tagName === 'INPUT') first.select()
-  }
-
-  return close
+  const frame = inspectorFrame({ title, subtitle, panel, tabs: TABS, tab: tabOf(def), onTab: renderTab, onClose })
+  refresh()
+  return frame.close
 }
 
 /* ------------------------------------------------------------------ keycode editor (modal, for the encoder) */

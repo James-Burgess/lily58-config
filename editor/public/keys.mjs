@@ -44,7 +44,7 @@ export const KEY_LABELS = {
   SCRL_UP: '⇧', SCRL_DOWN: '⇩', SCRL_LEFT: '⇦', SCRL_RIGHT: '⇨',
   MB1: '🖱L', MB2: '🖱M', MB3: '🖱R', MB4: '🖱4', MB5: '🖱5',
   // misc
-  NUBS: '\\', NUHS: '#', GLOBE: '🌐', MENU: '☰',
+  K_APP: '☰', NUBS: '\\', NUHS: '#', GLOBE: '🌐', MENU: '☰',
 }
 
 /* Unshifted keycode → the character Shift produces (US QWERTY). This drives the
@@ -92,7 +92,7 @@ export const KEYCODE_GROUPS = [
   },
   { name: 'Function keys', hint: 'F1–F24, for app shortcuts and media controls.', codes: Array.from({ length: 24 }, (_, i) => 'F' + (i + 1)) },
   { name: 'Modifiers', hint: 'Shift, Control, Alt/⌥ and Gui/⌘. These modify the next key you press.', codes: ['LSHFT', 'LCTRL', 'LALT', 'LGUI', 'RSHFT', 'RCTRL', 'RALT', 'RGUI'] },
-  { name: 'Editing', hint: 'Backspace, Enter, Tab, Escape, and the navigation cluster.', codes: ['BSPC', 'ENTER', 'TAB', 'ESC', 'SPACE', 'DELETE', 'INSERT', 'HOME', 'END', 'PG_UP', 'PG_DN', 'CAPS', 'NLCK', 'SCROLLLOCK', 'PRINTSCREEN', 'PAUSE_BREAK'] },
+  { name: 'Editing', hint: 'Backspace, Enter, Tab, Escape, and the navigation cluster.', codes: ['BSPC', 'ENTER', 'TAB', 'ESC', 'SPACE', 'DELETE', 'INSERT', 'HOME', 'END', 'PG_UP', 'PG_DN', 'CAPS', 'NLCK', 'SCROLLLOCK', 'PRINTSCREEN', 'PAUSE_BREAK', 'K_APP'] },
   { name: 'Arrows', hint: 'Cursor keys.', codes: ['LEFT', 'RIGHT', 'UP', 'DOWN'] },
   {
     name: 'Symbols', hint: 'Punctuation. The shifted ones (!, @, # …) type their symbol directly — no Shift needed.',
@@ -100,8 +100,9 @@ export const KEYCODE_GROUPS = [
       'EXCL', 'AT', 'HASH', 'DOLLAR', 'PRCNT', 'CARET', 'AMPS', 'ASTERISK', 'LPAR', 'RPAR', 'UNDER',
       'PLUS', 'PIPE', 'TILDE', 'COLON', 'DQT', 'LT', 'GT', 'QUESTION', 'LBRC', 'RBRC', 'NUBS', 'NUHS'],
   },
-  { name: 'Keypad', hint: 'The numeric keypad. On a laptop these still send the distinct keypad codes.', codes: ['KP_N0', 'KP_N1', 'KP_N2', 'KP_N3', 'KP_N4', 'KP_N5', 'KP_N6', 'KP_N7', 'KP_N8', 'KP_N9', 'KP_PLUS', 'KP_MINUS', 'KP_MULTIPLY', 'KP_DIVIDE', 'KP_EQUAL', 'KP_ENTER', 'KP_DOT', 'KP_COMMA', 'KP_NLCK'] },
+  { name: 'Keypad', hint: 'The numeric keypad. On a laptop these still send the distinct keypad codes.', codes: ['KP_N0', 'KP_N1', 'KP_N2', 'KP_N3', 'KP_N4', 'KP_N5', 'KP_N6', 'KP_N7', 'KP_N8', 'KP_N9', 'KP_PLUS', 'KP_MINUS', 'KP_MULTIPLY', 'KP_DIVIDE', 'KP_EQUAL', 'KP_ENTER', 'KP_DOT', 'KP_COMMA', 'KP_NLCK', 'KP_CLEAR'] },
   { name: 'Media', hint: 'Consumer / media keys: volume, playback, brightness, launch apps.', codes: ['C_VOL_UP', 'C_VOL_DN', 'C_MUTE', 'C_PLAY_PAUSE', 'C_PREVIOUS', 'C_NEXT', 'C_STOP', 'C_EJECT', 'C_BRI_UP', 'C_BRI_DN', 'C_MEDIA_HOME', 'C_AC_BACK', 'C_AC_FORWARD', 'C_AC_REFRESH', 'C_AC_HOME', 'C_AC_SEARCH', 'C_AC_BOOKMARKS', 'C_AL_CALC', 'C_AL_MAIL', 'C_AL_WWW'] },
+  { name: 'International', hint: 'Language-switch and international keys.', codes: ['LANG1', 'LANG2', 'LANG3', 'LANG4', 'LANG5', 'INT_YEN', 'INT_RO', 'INT_KANA', 'INT_HENKAN', 'INT_MUHENKAN'] },
   { name: 'System', hint: 'Host power / sleep / wake control.', codes: ['SYS_PWR', 'SYS_SLEEP', 'SYS_WAKE'] },
   { name: 'Mouse move', hint: 'For the &mmv (mouse move) behavior — nudges the pointer.', codes: ['MOVE_UP', 'MOVE_DOWN', 'MOVE_LEFT', 'MOVE_RIGHT'] },
   { name: 'Mouse scroll', hint: 'For the &msc (mouse scroll) behavior.', codes: ['SCRL_UP', 'SCRL_DOWN', 'SCRL_LEFT', 'SCRL_RIGHT'] },

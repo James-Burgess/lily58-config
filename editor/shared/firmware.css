@@ -25,16 +25,8 @@
 }
 
 .fw-card {
-  background: var(--fw-panel);
-  border: 1px solid var(--fw-border);
-  border-radius: 14px;
   padding: 18px 20px;
   max-width: 780px;
-}
-
-.fw-title {
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .fw-head {
@@ -52,10 +44,6 @@
 .fw-badge {
   display: inline-block;
   margin-left: 6px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
   vertical-align: 1px;
   border: 1px solid transparent;
 }
@@ -93,36 +81,8 @@
 
 .fw-btn {
   font: inherit;
-  font-weight: 600;
-  color: var(--fw-text);
-  background: var(--fw-panel-2);
-  border: 1px solid var(--fw-border-2);
-  border-radius: 9px;
-  padding: 8px 14px;
   cursor: pointer;
   transition: background 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
-}
-
-.fw-btn:hover:not(:disabled) {
-  background: #222a34;
-  border-color: var(--fw-accent);
-}
-
-.fw-btn.primary {
-  background: linear-gradient(180deg, var(--fw-accent), var(--fw-accent-2));
-  border-color: transparent;
-  color: #06121f;
-}
-
-.fw-btn.primary:hover:not(:disabled) {
-  filter: brightness(1.05);
-  background: linear-gradient(180deg, var(--fw-accent), var(--fw-accent-2));
-}
-
-.fw-btn.danger {
-  color: var(--fw-error);
-  border-color: rgba(251, 113, 133, 0.35);
-  background: rgba(251, 113, 133, 0.08);
 }
 
 .fw-btn.danger:hover:not(:disabled) {
@@ -138,7 +98,6 @@
 .fw-notice {
   margin-top: 12px;
   padding: 9px 12px;
-  border-radius: 10px;
   font-size: 13px;
   border: 1px solid;
 }
@@ -178,10 +137,6 @@
   padding: 12px 14px;
   max-height: 260px;
   overflow: auto;
-  background: var(--fw-bg);
-  border: 1px solid var(--fw-border-2);
-  border-radius: 10px;
-  color: var(--fw-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   line-height: 1.5;
@@ -206,17 +161,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: var(--fw-panel-2);
-  border: 1px solid var(--fw-border-2);
-  border-radius: 12px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.fw-target[data-state='waiting'],
-.fw-target[data-state='detected'],
-.fw-target[data-state='working'] {
-  border-color: var(--fw-accent);
-  box-shadow: 0 0 0 1px rgba(108, 178, 255, 0.35);
 }
 
 .fw-target[data-state='timeout'],
@@ -225,9 +170,6 @@
 }
 
 .fw-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
   background: var(--fw-faint);
   transition: background 0.15s ease;
 }
@@ -260,13 +202,9 @@
 .fw-method {
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: 999px;
   border: 1px solid var(--fw-border-2);
   color: var(--fw-muted);
   font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .fw-target-note {
@@ -323,16 +261,7 @@
 .fw-test-input {
   width: 100%;
   font: inherit;
-  color: var(--fw-text);
-  background: var(--fw-bg);
-  border: 1px solid var(--fw-border-2);
-  border-radius: 10px;
   padding: 11px 13px;
-}
-
-.fw-test-input:focus {
-  outline: none;
-  border-color: var(--fw-accent);
 }
 
 .fw-checks {
@@ -356,7 +285,6 @@
   content: '';
   width: 16px;
   height: 16px;
-  border-radius: 50%;
   border: 1.5px solid var(--fw-border-2);
   flex: none;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -406,9 +334,6 @@
 }
 
 /* The Corne editor hosts the panel in a dialog. */
-.fw-modal {
-  width: min(820px, 100%);
-}
 
 .fw-modal .dlg-head {
   margin-bottom: 12px;

@@ -14,6 +14,7 @@ were built from.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import shutil
 import sys
 from pathlib import Path
@@ -55,12 +56,36 @@ def run(job: Job, cfg: Config, targets: list[str] | None = None) -> dict:
 
 # ---- ZMK (inside Docker) ----------------------------------------------------
 
-def _zmk_image(board_id: str) -> str:
-    return f"keys-zmk-{board_id}"
+def zmk_build_cache(cfg: Config) -> Path:
+    """Where the west build trees for `cfg` live.
+
+    One tree per variant: ZMK's CMake cache pins the first ZMK_CONFIG it sees,
+    so sharing a tree between variants silently compiles the wrong keymap.
+    """
+    return repo.ZMK_BUILD_ROOT / cfg.board.id / cfg.name
+
+
+def zmk_image(cfg: Config) -> str:
+    """The toolchain image tag for a board, keyed by the files that build it.
+
+    Docker only rebuilds when the tag is missing, so the tag must change when
+    the west manifest or the container recipe changes.
+    """
+    digest = hashlib.sha256()
+    for path in (
+        repo.ROOT / "config" / cfg.board.id / "west.yml",
+        repo.DOCKER_ROOT / "Dockerfile",
+        repo.DOCKER_ROOT / "zmk-build.py",
+    ):
+        digest.update(path.read_bytes())
+    return f"keys-zmk-{cfg.board.id}:{digest.hexdigest()[:12]}"
 
 
 def _ensure_image(job: Job, cfg: Config) -> None:
-    image = _zmk_image(cfg.board.id)
+    manifest = f"config/{cfg.board.id}/west.yml"
+    if not (repo.ROOT / manifest).is_file():
+        raise RuntimeError(f"missing {manifest} — every ZMK board pins its ZMK version there")
+    image = zmk_image(cfg)
     if job.run(["docker", "image", "inspect", image], check=False, echo=False, quiet=True) == 0:
         return
     job.emit(
@@ -68,9 +93,6 @@ def _ensure_image(job: Job, cfg: Config) -> None:
         title="Preparing the ZMK build image",
         hint="First build only: this downloads the ZMK toolchain and sources. Later builds reuse the image.",
     )
-    manifest = f"config/{cfg.board.id}/west.yml"
-    if not (repo.ROOT / manifest).is_file():
-        raise RuntimeError(f"missing {manifest} — every ZMK board pins its ZMK version there")
     job.run(
         [
             "docker", "build", "-t", image,
@@ -92,7 +114,7 @@ def _build_zmk(job: Job, cfg: Config, targets: list[str]) -> None:
     shields = dict(zmk.shields)
     out = firmware.out_dir(cfg.board.id, cfg.name)
     out.mkdir(parents=True, exist_ok=True)
-    build_cache = repo.ZMK_BUILD_ROOT / cfg.board.id
+    build_cache = zmk_build_cache(cfg)
     build_cache.mkdir(parents=True, exist_ok=True)
     name = f"keys-build-{job.id}"
 
@@ -100,12 +122,13 @@ def _build_zmk(job: Job, cfg: Config, targets: list[str]) -> None:
     job.run(
         [
             "docker", "run", "--rm", "--name", name,
-            "-v", f"{repo.CONFIG_ROOT}:/work/config:ro",      # the keymap being built
+            "-v", f"{repo.CONFIG_ROOT}:/keymaps:ro",           # the keymap being built
             "-v", f"{build_cache}:/work/build",                # west build trees, kept between builds
             "-v", f"{out}:/out",                               # where the .uf2 files land
-            "-e", f"ZMK_CONFIG=/work/config/{cfg.board.id}/{cfg.name}",
+            "-e", f"ZMK_CONFIG=/keymaps/{cfg.board.id}/{cfg.name}",
             "-e", f"ZMK_BOARD={zmk.board}",
-            _zmk_image(cfg.board.id),
+            "-e", f"ZMK_SNIPPETS={' '.join(zmk.snippets)}",
+            zmk_image(cfg),
             *(shields[t] for t in targets),
         ],
         cancel_cmd=["docker", "kill", name],  # killing the client would leave the container running

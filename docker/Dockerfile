@@ -24,7 +24,7 @@ RUN west init -l config \
 COPY docker/zmk-build.py /usr/local/bin/zmk-build.py
 
 ENV OUT=/out \
-    ZMK_CONFIG=/work/config \
+    ZMK_CONFIG=/keymaps \
     ZMK_BOARD=nice_nano//zmk
 
 VOLUME ["/out"]

@@ -41,6 +41,7 @@ CATERINA = "caterina"    # Caterina (Pro Micro) bootloader via avrdude
 class Zmk:
     board: str                                 # west/Zephyr board id, e.g. "nice_nano//zmk"
     shields: tuple[tuple[str, str], ...]       # (target id, shield) pairs to build
+    snippets: tuple[str, ...] = ()             # ZMK snippets to enable, e.g. ("studio-rpc-usb-uart",)
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,7 @@ BOARDS: dict[str, Board] = {
         zmk=Zmk(
             board="nice_nano//zmk",
             shields=(("left", "lily58_left"), ("right", "lily58_right"), ("settings_reset", "settings_reset")),
+            snippets=("studio-rpc-usb-uart",),
         ),
         targets=(
             Target("left", "Left half", UF2, "Double-tap RESET on the left half."),

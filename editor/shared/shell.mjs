@@ -15,7 +15,18 @@ import { h, initTooltips } from './ui.mjs'
 /* ------------------------------------------------------------------ geometry */
 
 const PAD = 22
-export const LAYER_COLORS = ['#6cb2ff', '#f59e0b', '#a78bfa', '#4ade80', '#fb7185']
+const LAYER_COLOR_FALLBACKS = ['#6cb2ff', '#f59e0b', '#a78bfa', '#4ade80', '#fb7185']
+// Read layer colours from the theme tokens so the design system stays the
+// single source of truth; fall back to the defaults if unavailable.
+export const LAYER_COLORS = LAYER_COLOR_FALLBACKS.map((fallback, i) => {
+  try {
+    const v = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--layer-${i}`).trim()
+    return v || fallback
+  } catch (e) {
+    return fallback
+  }
+})
 
 /* ------------------------------------------------------------------ board */
 
@@ -49,6 +60,7 @@ export function keyCap({ kind, main, shift, title, index, onClick }) {
     type: 'button',
     class: 'key ' + kind + (main.length > 7 ? ' small' : ''),
     title,
+    draggable: 'true',
   })
   key.dataset.ki = String(index)
   if (shift) key.appendChild(h('span', { class: 'key-shift', text: shift }))
@@ -76,6 +88,47 @@ export function layerBlock({ index, name, count, onRemove, canRemove }, ...conte
     head.appendChild(btn)
   }
   return h('section', { class: 'layer-block' }, head, ...content)
+}
+
+// Drag a key onto another to swap them (hold Alt/Option to copy instead).
+// Works across layers. `onDrop({ from, to, copy })`, each end `{ li, ki }`.
+export function enableDrag(container, onDrop) {
+  let from = null
+  const locate = el => {
+    const key = el.closest?.('.key[draggable]')
+    const block = key?.closest('.layer-block')
+    if (!key || !block) return null
+    return { key, li: [...container.children].indexOf(block), ki: Number(key.dataset.ki) }
+  }
+  const clear = () => container.querySelectorAll('.drop-target, .dragging').forEach(k => k.classList.remove('drop-target', 'dragging'))
+
+  container.addEventListener('dragstart', e => {
+    const at = locate(e.target)
+    if (!at) return
+    from = { li: at.li, ki: at.ki }
+    at.key.classList.add('dragging')
+    e.dataTransfer.effectAllowed = 'copyMove'
+    e.dataTransfer.setData('text/plain', `${at.li}:${at.ki}`)
+  })
+  container.addEventListener('dragover', e => {
+    const at = locate(e.target)
+    if (!from || !at) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = e.altKey ? 'copy' : 'move'
+    container.querySelectorAll('.drop-target').forEach(k => k !== at.key && k.classList.remove('drop-target'))
+    at.key.classList.add('drop-target')
+  })
+  container.addEventListener('drop', e => {
+    const at = locate(e.target)
+    if (!from || !at) return
+    e.preventDefault()
+    const src = from
+    clear()
+    from = null
+    if (src.li === at.li && src.ki === at.ki) return
+    onDrop({ from: src, to: { li: at.li, ki: at.ki }, copy: e.altKey })
+  })
+  container.addEventListener('dragend', () => { from = null; clear() })
 }
 
 // Light up the key being edited in the inspector.
@@ -220,7 +273,9 @@ export function createShell(o) {
       b.classList.toggle('active', ok && b.dataset.view === state.view)
     })
     els.viewTitle.textContent = titles[state.view] || 'Keymap'
-    for (const [k, el] of Object.entries(views)) el.hidden = k !== state.view
+    // Sections are not hidden when switching views — all available sections
+    // stay visible (single-page), only the active nav item is highlighted.
+    for (const [k, el] of Object.entries(views)) el.hidden = !available.has(k)
     if (state.view === 'firmware') showFirmware()
   }
 

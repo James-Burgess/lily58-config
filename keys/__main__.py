@@ -23,7 +23,7 @@ USAGE = """usage: python3 -m keys <command>
   status           what is connected, what is built
 """
 
-COMMANDS = ("serve", "configs", "build", "flash", "status")
+COMMANDS = ("serve", "configs", "build", "flash", "status", "studio")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -55,6 +55,13 @@
 
   --mono: 'JetBrains Mono', 'Berkeley Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 4px;
+
+  /* layer accent colours (overridable; consumed by shell.mjs LAYER_COLORS) */
+  --layer-0: #6cb2ff;
+  --layer-1: #f59e0b;
+  --layer-2: #a78bfa;
+  --layer-3: #4ade80;
+  --layer-4: #fb7185;
 }
 
 ::selection {
@@ -105,8 +112,10 @@ kbd {
 }
 
 .brand {
-  padding: 0 8px;
+  padding: 0;
   gap: 8px;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .brand-mark {
@@ -117,6 +126,8 @@ kbd {
   font-size: 13px;
   border-radius: 0;
   font-size: 0;
+  justify-self: start;
+  place-items: center start;
 }
 
 .brand-mark::before {
@@ -914,4 +925,134 @@ header {
 
 .app {
   min-height: calc(100vh - var(--bar));
+}
+
+/* ---------------------------------------------------------------- inspector tabs */
+
+.inspector {
+  overflow: hidden;
+  gap: 14px;
+  padding: 18px 22px 0;
+}
+
+.insp-head {
+  align-items: center;
+}
+
+.insp-head .insp-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.insp-head .preview-cap {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.insp-head .preview-cap .key-main {
+  font-size: 16px;
+}
+
+.insp-head .preview-meta {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 4px;
+}
+
+.insp-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--surface0);
+}
+
+.insp-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--overlay1);
+  padding: 6px 12px;
+  margin-bottom: -1px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.insp-tab:hover {
+  color: var(--text);
+}
+
+.insp-tab.active {
+  color: var(--mauve);
+  border-bottom-color: var(--mauve);
+}
+
+.insp-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 28px;
+}
+
+.insp-body .keycaps {
+  max-height: none;
+  overflow: visible;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.kc-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kc-chip {
+  background: none;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  color: var(--overlay1);
+  padding: 2px 9px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kc-chip:hover {
+  color: var(--text);
+  border-color: var(--surface1);
+}
+
+.kc-chip.active {
+  color: var(--crust);
+  background: var(--mauve);
+  border-color: var(--mauve);
+}
+
+.beh-pill {
+  border-radius: var(--radius);
+  padding: 4px 10px;
+}
+
+/* drag and drop */
+.key[draggable] {
+  cursor: grab;
+}
+
+.key.dragging {
+  opacity: 0.4;
+}
+
+.key.drop-target {
+  outline: 2px dashed var(--mauve);
+  outline-offset: 2px;
+}
+
+.inspector {
+  width: clamp(360px, 30vw, 460px);
 }

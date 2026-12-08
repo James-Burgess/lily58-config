@@ -7,7 +7,7 @@ import { view, LAYER_NAMES } from './keycodes.mjs'
 import { pixelPositions } from './layout.mjs'
 import { openKeyEditor } from './inspector.mjs'
 import { openHelp } from '/shared/ui.mjs'
-import { createShell, renderBoard, keyCap, layerBlock, highlightKey } from '/shared/shell.mjs'
+import { createShell, renderBoard, keyCap, layerBlock, highlightKey, enableDrag } from '/shared/shell.mjs'
 
 const POSITIONS = pixelPositions()
 
@@ -89,11 +89,24 @@ function editKey(li, ki) {
       shell.history.push()
       parsed.layers[li].keys[ki] = id
       render()
+      highlightKey(els.keymap, { li, ki })
       setStatus(`Edited ${layerNames()[li]} key ${ki + 1}`, 'ok')
     },
     onClose: () => highlightKey(els.keymap, null),
   })
 }
+
+enableDrag(els.keymap, ({ from, to, copy }) => {
+  const a = parsed.layers[from.li].keys
+  const b = parsed.layers[to.li].keys
+  shell.history.push()
+  const moved = a[from.ki]
+  if (!copy) a[from.ki] = b[to.ki]
+  b[to.ki] = moved
+  closeEditor?.()
+  render()
+  setStatus(`${copy ? 'Copied' : 'Swapped'} key ${from.ki + 1} ${copy ? 'to' : 'with'} key ${to.ki + 1}`, 'ok')
+})
 
 /* ------------------------------------------------------------------ load / save */
 

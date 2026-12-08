@@ -5,13 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Keys</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/shared/theme.css" />
     <style>
-      :root {
-        --base: #1e1e2e; --mantle: #181825; --crust: #11111b;
-        --surface0: #313244; --surface1: #45475a;
-        --text: #cdd6f4; --subtext: #a6adc8; --overlay: #7f849c; --dim: #6c7086;
-        --mauve: #cba6f7; --green: #a6e3a1; --yellow: #f9e2af; --peach: #fab387;
-      }
       * { box-sizing: border-box; }
       body {
         margin: 0;
@@ -29,9 +24,9 @@
       .brand img { height: 50vh; width: auto; max-width: 100%; border-radius: 8px; display: block; object-fit: contain; }
       h1 { font-size: 13px; font-weight: 700; margin: 0 0 4px; }
       h1::before { content: '❯ '; color: var(--mauve); }
-      .sub { color: var(--overlay); margin: 0; }
+      .sub { color: var(--muted); margin: 0; }
       .group { margin-bottom: 32px; }
-      .group h2 { font-size: 13px; font-weight: 700; color: var(--subtext); margin: 0 0 6px; }
+      .group h2 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 6px; }
       .config {
         display: grid;
         grid-template-columns: 1fr auto auto;
@@ -47,13 +42,13 @@
       .config:hover .edit::before { content: '▍'; }
       .name { font-weight: 700; }
       .arrow { display: none; }
-      .file { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .file { color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .state { font-size: 12px; white-space: nowrap; }
       .state.ok { color: var(--green); }
       .state.warn { color: var(--yellow); }
-      .state.off { color: var(--dim); }
+      .state.off { color: var(--faint); }
       .flash {
-        color: var(--subtext);
+        color: var(--muted);
         text-decoration: none;
         padding: 1px 10px;
         border: 1px solid var(--surface1);
@@ -62,8 +57,8 @@
         transition: color 0.12s, border-color 0.12s;
       }
       .flash:hover { color: var(--mauve); border-color: var(--mauve); }
-      .note { margin-top: 40px; font-size: 12px; color: var(--dim); line-height: 1.7; }
-      .note strong { color: var(--overlay); font-weight: 500; }
+      .note { margin-top: 40px; font-size: 12px; color: var(--faint); line-height: 1.7; }
+      .note strong { color: var(--muted); font-weight: 500; }
       code { color: var(--peach); font-family: inherit; }
       :focus-visible { outline: 1px solid var(--mauve); outline-offset: 2px; }
       @media (max-width: 560px) {

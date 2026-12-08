@@ -48,6 +48,38 @@ const BOOT = {
   QK_BOOT: 'Bootloader', QK_RBT: 'Reboot',
 }
 
+// Shifted symbols have their own keycodes (KC_LCBR is "{", no Shift needed).
+const SYMS = {
+  TILD: '~', EXLM: '!', AT: '@', HASH: '#', DLR: '$', PERC: '%', CIRC: '^',
+  AMPR: '&', ASTR: '*', LPRN: '(', RPRN: ')', UNDS: '_', PLUS: '+', LCBR: '{',
+  RCBR: '}', PIPE: '|', COLN: ':', DQUO: '"', DQT: '"', LABK: '<', RABK: '>',
+  QUES: '?', LT: '<', GT: '>', SLASH: '/', NUBS: '\\', NUHS: '#',
+}
+
+// Keypad, media, system, mouse, international and extra named keys.
+Object.assign(SPECIAL, {
+  KC_P0: ['0', 'KP'], KC_P1: ['1', 'KP'], KC_P2: ['2', 'KP'], KC_P3: ['3', 'KP'],
+  KC_P4: ['4', 'KP'], KC_P5: ['5', 'KP'], KC_P6: ['6', 'KP'], KC_P7: ['7', 'KP'],
+  KC_P8: ['8', 'KP'], KC_P9: ['9', 'KP'], KC_PPLS: ['+', 'KP'], KC_PMNS: ['−', 'KP'],
+  KC_PAST: ['×', 'KP'], KC_PSLS: ['÷', 'KP'], KC_PEQL: ['=', 'KP'], KC_PENT: ['⏎', 'KP'],
+  KC_PDOT: ['.', 'KP'], KC_PCMM: [',', 'KP'],
+  KC_BRIU: ['☀+', null], KC_BRID: ['☀−', null], KC_MFFD: ['⏩', null], KC_MRWD: ['⏪', null],
+  KC_EJCT: ['⏏', null], KC_MSEL: ['Media', null],
+  KC_WHOM: ['Home pg', null], KC_WBAK: ['Back', null], KC_WFWD: ['Fwd', null],
+  KC_WREF: ['Refresh', null], KC_WSCH: ['Search', null], KC_WFAV: ['Favs', null],
+  KC_CALC: ['Calc', null], KC_MAIL: ['Mail', null], KC_MYCM: ['My PC', null],
+  KC_PWR: ['Power', null], KC_SLEP: ['Sleep', null], KC_WAKE: ['Wake', null],
+  KC_MS_U: ['Ms ↑', null], KC_MS_D: ['Ms ↓', null], KC_MS_L: ['Ms ←', null], KC_MS_R: ['Ms →', null],
+  KC_BTN1: ['Btn 1', null], KC_BTN2: ['Btn 2', null], KC_BTN3: ['Btn 3', null],
+  KC_BTN4: ['Btn 4', null], KC_BTN5: ['Btn 5', null],
+  KC_WH_U: ['Wh ↑', null], KC_WH_D: ['Wh ↓', null], KC_WH_L: ['Wh ←', null], KC_WH_R: ['Wh →', null],
+  KC_LNG1: ['Lang1', null], KC_LNG2: ['Lang2', null], KC_LNG3: ['Lang3', null],
+  KC_INT1: ['Int1', null], KC_INT2: ['Int2', null], KC_INT3: ['Int3', null],
+  KC_INT4: ['Int4', null], KC_INT5: ['Int5', null],
+  KC_EXEL: ['Exsel', null], KC_CLR: ['Clear', null], KC_CAPS: ['Caps', null],
+  KC_LOCK_CAPS: ['LCaps', null], KC_LCAP: ['LCaps', null], KC_LNUM: ['LNum', null], KC_LSCR: ['LScr', null],
+})
+
 // layer function names (each takes a layer number, LT also takes a keycode)
 export const LAYER_FUNCS = [
   { id: 'MO', label: 'Momentary', hint: 'hold to activate layer' },
@@ -100,6 +132,7 @@ export function info(id) {
       if (/^[a-z]$/.test(ch)) return { label: ch.toUpperCase(), sub: null, kind: 'char' }
       return { label: ch, sub: SHIFT[ch] || null, kind: 'char' }
     }
+    if (SYMS[name] != null) return { label: SYMS[name], sub: null, kind: 'char' }
     if (SPECIAL[id]) return { label: SPECIAL[id][0], sub: SPECIAL[id][1], kind: 'special' }
     // F-keys and anything else
     if (/^F\d+$/.test(name)) return { label: name, sub: null, kind: 'fkey' }
@@ -120,17 +153,26 @@ export function labelFor(id) {
 const kc = (n) => 'KC_' + n
 const _letters = Object.keys(CHAR).filter((k) => /^[A-Z]$/.test(k)).map((k) => ({ id: kc(k), group: 'Letters' }))
 const _numbers = Object.keys(CHAR).filter((k) => /^[0-9]$/.test(k)).map((k) => ({ id: kc(k), group: 'Numbers' }))
-const _fkeys = Array.from({ length: 12 }, (_, i) => ({ id: kc('F' + (i + 1)), group: 'Function' }))
+const _fkeys = Array.from({ length: 24 }, (_, i) => ({ id: kc('F' + (i + 1)), group: 'Function' }))
 const _punct = ['MINS', 'EQL', 'LBRC', 'RBRC', 'BSLS', 'SCLN', 'QUOT', 'GRV', 'COMM', 'DOT', 'SLSH']
   .map((n) => ({ id: kc(n), group: 'Punctuation' }))
 const _nav = ['UP', 'DOWN', 'LEFT', 'RGHT', 'HOME', 'END', 'PGUP', 'PGDN', 'INS', 'DEL']
   .map((n) => ({ id: kc(n), group: 'Navigation' }))
 const _mods = ['LCTL', 'LSFT', 'LALT', 'LGUI', 'RCTL', 'RSFT', 'RALT', 'RGUI']
   .map((n) => ({ id: kc(n), group: 'Modifiers' }))
-const _special = ['ESC', 'TAB', 'SPC', 'ENT', 'BSPC', 'CAPS', 'PSCR', 'PAUS', 'NLCK', 'SLCK', 'APP']
+const _special = ['ESC', 'TAB', 'SPC', 'ENT', 'BSPC', 'CAPS', 'PSCR', 'PAUS', 'NLCK', 'SLCK', 'APP', 'CLR']
   .map((n) => ({ id: kc(n), group: 'Special' }))
-const _media = ['VOLU', 'VOLD', 'MUTE', 'MPLY', 'MNXT', 'MPRV', 'MSTP']
+const _media = ['VOLU', 'VOLD', 'MUTE', 'MPLY', 'MNXT', 'MPRV', 'MSTP', 'MFFD', 'MRWD', 'EJCT', 'BRIU', 'BRID', 'WHOM', 'WBAK', 'WFWD', 'WREF', 'WSCH', 'CALC', 'MAIL', 'MYCM']
   .map((n) => ({ id: kc(n), group: 'Media' }))
+const _shifted = ['TILD', 'EXLM', 'AT', 'HASH', 'DLR', 'PERC', 'CIRC', 'AMPR', 'ASTR', 'LPRN', 'RPRN', 'UNDS', 'PLUS',
+  'LCBR', 'RCBR', 'PIPE', 'COLN', 'DQUO', 'LABK', 'RABK', 'QUES', 'NUBS', 'NUHS']
+  .map((n) => ({ id: kc(n), group: 'Shifted' }))
+const _keypad = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'PPLS', 'PMNS', 'PAST', 'PSLS', 'PEQL', 'PENT', 'PDOT', 'PCMM']
+  .map((n) => ({ id: kc(n), group: 'Keypad' }))
+const _mouse = ['MS_U', 'MS_D', 'MS_L', 'MS_R', 'BTN1', 'BTN2', 'BTN3', 'BTN4', 'BTN5', 'WH_U', 'WH_D', 'WH_L', 'WH_R']
+  .map((n) => ({ id: kc(n), group: 'Mouse' }))
+const _system = ['PWR', 'SLEP', 'WAKE', 'LNG1', 'LNG2', 'LNG3', 'INT1', 'INT2', 'INT3', 'INT4', 'INT5']
+  .map((n) => ({ id: kc(n), group: 'System' }))
 const _rgb = Object.keys(RGB).map((id) => ({ id, group: 'RGB Matrix' }))
 const _boot = Object.keys(BOOT).map((id) => ({ id, group: 'Boot' }))
 
@@ -141,10 +183,14 @@ export const CANDIDATES = [
   ..._numbers,
   ..._fkeys,
   ..._punct,
+  ..._shifted,
   ..._nav,
   ..._mods,
   ..._special,
   ..._media,
+  ..._keypad,
+  ..._mouse,
+  ..._system,
   ..._rgb,
   ..._boot,
 ]

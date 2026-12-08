@@ -1,7 +1,7 @@
 import { parseKeymap, serializeKeymap, rawFor, insertLayer as insertLayerText, removeLayer as removeLayerText } from './keymap.mjs'
 import { labelFor, kind, layerLabel, COMMON_KEYCODES } from './keys.mjs'
 import { h, selectInput } from './ui.mjs'
-import { createShell, renderBoard, keyCap, layerBlock, highlightKey } from '/shared/shell.mjs'
+import { createShell, renderBoard, keyCap, layerBlock, highlightKey, enableDrag } from '/shared/shell.mjs'
 import { openKeyEditor, openKeycodeEditor, openHelp } from './editors.mjs'
 
 // Which discovered config this editor is editing (?config=slug). Resolved at
@@ -327,6 +327,7 @@ function editKey(li, ki) {
       binding.params = b.params
       updateDirty()
       renderKeymap()
+      highlightEditingKey({ li, ki })
       setStatus(`Edited ${layerLabel(layer, li)} key ${ki + 1}`, 'ok')
     },
     onClose: () => highlightEditingKey(null),
@@ -352,6 +353,26 @@ function editEncoder(li, idx) {
     },
   })
 }
+
+/* ------------------------------------------------------------------ drag */
+
+enableDrag(els.keymap, ({ from, to, copy }) => {
+  const a = state.keymap.layers[from.li].bindings.bindings[from.ki]
+  const b = state.keymap.layers[to.li].bindings.bindings[to.ki]
+  if (!a || !b) return
+  pushHistory()
+  const moved = { behavior: a.behavior, params: [...a.params] }
+  if (!copy) {
+    a.behavior = b.behavior
+    a.params = [...b.params]
+  }
+  b.behavior = moved.behavior
+  b.params = moved.params
+  updateDirty()
+  closeKeyEditor?.()
+  renderKeymap()
+  setStatus(`${copy ? 'Copied' : 'Swapped'} key ${from.ki + 1} ${copy ? 'to' : 'with'} key ${to.ki + 1}`, 'ok')
+})
 
 /* ------------------------------------------------------------------ layers */
 

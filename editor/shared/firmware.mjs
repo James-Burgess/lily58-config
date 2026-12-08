@@ -220,10 +220,10 @@ export async function mountFirmware(root, { slug }) {
     els.phase.textContent = job.title + '…'
     renderStatus()
     renderTargets()
-    if (source) source.close()
-    source = new EventSource(`/api/jobs/${job.id}/events`)
-    source.onmessage = e => handle(JSON.parse(e.data))
-    source.onerror = () => { if (!TERMINAL.has(state.lastType)) notice('Lost the connection to the server.', 'error'); finish() }
+    if (state.source) state.source.close()
+    state.source = new EventSource(`/api/jobs/${job.id}/events`)
+    state.source.onmessage = e => handle(JSON.parse(e.data))
+    state.source.onerror = () => { if (!TERMINAL.has(state.lastType)) notice('Lost the connection to the server.', 'error'); finish() }
   }
 
   function handle(ev) {
@@ -260,8 +260,8 @@ export async function mountFirmware(root, { slug }) {
   }
 
   function finish() {
-    source?.close()
-    source = null
+    state.source?.close()
+    state.source = null
     state.job = null
     els.phase.hidden = true
     if (state.done.size) {
@@ -287,7 +287,6 @@ export async function mountFirmware(root, { slug }) {
 
   /* -------------------------------------------------------------- key test */
   els['test-input'].addEventListener('keydown', e => {
-    e.preventDefault()
     for (const c of CHECKS) {
       if (!c.test(e)) continue
       const li = root.querySelector(`[data-check="${c.id}"]`)

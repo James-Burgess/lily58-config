@@ -54,6 +54,15 @@ app.mount("/corne", StaticFiles(directory=repo.EDITOR_ROOT / "corne" / "public",
 app.mount("/shared", StaticFiles(directory=repo.EDITOR_ROOT / "shared"), name="shared")
 
 
+@app.middleware("http")
+async def no_cache_editor(request, call_next):
+    # The editors are unbundled ES modules; a stale cached module breaks imports.
+    response = await call_next(request)
+    if request.url.path.startswith(("/lily", "/corne", "/shared")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/", include_in_schema=False)
 def landing() -> FileResponse:
     return FileResponse(LANDING, headers={"Cache-Control": "no-store"})
@@ -192,7 +201,12 @@ async def write_file(role: str, config: str | None = None, request: Request = No
     if role not in ("keymap", "conf", "layout"):
         raise HTTPException(404, "not found")
     cfg = _config(config, role)
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(400, "invalid JSON body")
+    if not isinstance(body, dict):
+        raise HTTPException(400, "invalid JSON body")
     text = body.get("text")
     if not isinstance(text, str):
         raise HTTPException(400, "missing text")
